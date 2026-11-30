@@ -156,6 +156,22 @@ class CompareResult(StrictModel):
     same_input: bool
 
 
+class ToolProposal(StrictModel):
+    tool_name: str = Field(min_length=1)
+    config: Optional[ExperimentConfig] = None
+    run_id: Optional[str] = None
+
+
+class ToolExecuteRequest(StrictModel):
+    calls: list[ToolProposal] = Field(min_length=1)
+    session_id: Optional[str] = None
+
+
+class ToolExecuteResult(StrictModel):
+    status: Literal["completed"] = "completed"
+    runs: list[ExperimentResult]
+
+
 class ReportResult(StrictModel):
     run: ExperimentResult
     explanation: Optional[str] = None

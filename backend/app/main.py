@@ -29,6 +29,8 @@ from app.schemas.models import (
     ParseRequest,
     ParseResult,
     ReportResult,
+    ToolExecuteRequest,
+    ToolExecuteResult,
 )
 from app.services.ai_parse import PlannerFailure, parse_with_qwen
 from app.services.chat import retrieve_knowledge
@@ -42,6 +44,14 @@ from app.services.conversation import (
 )
 from app.services.evidence_lab import create_plan, execute_plan, load_report
 from app.services.experiment import run_experiment
+from app.services.tool_orchestration import (
+    ToolConflict,
+    ToolExecutionFailed,
+    ToolNotFound,
+    ToolRejected,
+    ToolTimedOut,
+    execute_tools,
+)
 
 
 @asynccontextmanager
@@ -73,7 +83,7 @@ def error_response(request: Request, status: int, code: str, message: str, detai
     return JSONResponse(status_code=status, content=APIResponse(
         error=APIError(code=code, message=message, details=details),
         request_id=request_id(request),
-    ).model_dump(mode="json"))
+    ).model_dump(mode="json"), headers={"X-Request-ID": request_id(request)})
 
 
 @app.exception_handler(RequestValidationError)
@@ -127,6 +137,31 @@ async def planner_failure(request: Request, exc: PlannerFailure):
     return error_response(request, exc.status, exc.code, exc.message)
 
 
+@app.exception_handler(ToolRejected)
+async def tool_rejected(request: Request, exc: ToolRejected):
+    return error_response(request, 422, "TOOL_REJECTED", str(exc))
+
+
+@app.exception_handler(ToolConflict)
+async def tool_conflict(request: Request, exc: ToolConflict):
+    return error_response(request, 409, "TOOL_CONFLICT", str(exc))
+
+
+@app.exception_handler(ToolTimedOut)
+async def tool_timeout(request: Request, exc: ToolTimedOut):
+    return error_response(request, 504, "TOOL_TIMEOUT", str(exc))
+
+
+@app.exception_handler(ToolNotFound)
+async def tool_not_found(request: Request, exc: ToolNotFound):
+    return error_response(request, 404, "NOT_FOUND", str(exc))
+
+
+@app.exception_handler(ToolExecutionFailed)
+async def tool_execution_failed(request: Request, exc: ToolExecutionFailed):
+    return error_response(request, 500, "EXECUTION_FAILED", str(exc))
+
+
 @app.get("/api/v1/health", response_model=APIResponse[dict])
 def health(request: Request):
     return APIResponse(data={"status": "ok"}, request_id=request_id(request))
@@ -177,6 +212,13 @@ def run(request: Request, config: ExperimentConfig):
 
     result = conversations.execute_run(x_session_id, config, execute) if x_session_id else execute()
     return APIResponse(data=result, request_id=request_id(request))
+
+
+@app.post("/api/v1/tools/execute", response_model=APIResponse[ToolExecuteResult],
+          responses=ERROR_RESPONSES)
+def execute_tool_plan(request: Request, body: ToolExecuteRequest):
+    runs = execute_tools(body)
+    return APIResponse(data=ToolExecuteResult(runs=runs), request_id=request_id(request))
 
 
 @app.post("/api/v1/conversations", response_model=APIResponse[ConversationState],
