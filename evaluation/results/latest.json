@@ -1,0 +1,433 @@
+{
+  "run_uuid": "ddaa565b-afec-45bb-b324-dc6fc16fc516",
+  "run_at": "2026-11-30T06:30:41Z",
+  "backend": "http://127.0.0.1:8000/api/v1",
+  "sqlite_path": "E:\\System\\Desktops\\AlgoVerse\\backend\\algoverse.db",
+  "cases": [
+    {
+      "case_id": "HEALTH-001",
+      "category": "infra",
+      "http_status": 200,
+      "request_id": "ef49243e-9d8d-4d1c-9256-acdf492de048",
+      "pass": true,
+      "evidence": {
+        "endpoint": "GET /health",
+        "body": {
+          "data": {
+            "status": "ok"
+          },
+          "error": null,
+          "request_id": "ef49243e-9d8d-4d1c-9256-acdf492de048"
+        }
+      },
+      "review_status": "pending"
+    },
+    {
+      "case_id": "EXE-000",
+      "category": "exe-capability",
+      "http_status": 200,
+      "request_id": "88ee9df6-c8c1-48b7-8cbc-19e5fc07e589",
+      "pass": true,
+      "evidence": {
+        "endpoint": "GET /algorithms",
+        "executable": [
+          "bubble_sort",
+          "insertion_sort",
+          "quick_sort",
+          "merge_sort"
+        ],
+        "visualizable": [
+          "bubble_sort",
+          "insertion_sort",
+          "quick_sort",
+          "merge_sort"
+        ]
+      },
+      "review_status": "pending"
+    },
+    {
+      "case_id": "EXE-bubble_sort",
+      "category": "exe-run",
+      "http_status": 200,
+      "request_id": "e418cf81-7e7c-4804-bf31-34b493df1f48",
+      "run_id": "7af5e24e-de03-4c43-ac49-2f82412f9fc6",
+      "session_id": "af8f893b-5d72-484c-a211-1f4d01054c25",
+      "config": {
+        "algorithm": "bubble_sort",
+        "input": {
+          "seed": 42,
+          "distribution": "random",
+          "size": 3,
+          "values": [
+            3,
+            1,
+            2
+          ]
+        },
+        "visualization": {
+          "enabled": true
+        },
+        "metrics": [
+          "comparisons",
+          "swaps",
+          "elapsed_ms"
+        ]
+      },
+      "input": [
+        3,
+        1,
+        2
+      ],
+      "output": [
+        1,
+        2,
+        3
+      ],
+      "metrics": {
+        "comparisons": 3.0,
+        "swaps": 2.0,
+        "writes": 0.0,
+        "max_recursion_depth": 0.0,
+        "elapsed_ms": 0.007499999810534064
+      },
+      "validation": {
+        "valid": true,
+        "reason": null
+      },
+      "trace_len": 7,
+      "trace_truncated": false,
+      "pass": true,
+      "evidence": {
+        "sqlite_match": {
+          "matched": true,
+          "http_output": [
+            1,
+            2,
+            3
+          ],
+          "sqlite_output": [
+            1,
+            2,
+            3
+          ],
+          "run_id": "7af5e24e-de03-4c43-ac49-2f82412f9fc6",
+          "get_request_id": "3720b54e-be53-4653-bcba-566cc8014b55"
+        }
+      },
+      "review_status": "pending"
+    },
+    {
+      "case_id": "EXE-insertion_sort",
+      "category": "exe-run",
+      "http_status": 200,
+      "request_id": "be1ebd08-33a9-4a76-ace2-4aedcac66a25",
+      "run_id": "f16836f2-6343-43d4-8959-6be1c376dbfd",
+      "session_id": "1d2dd20d-3846-47dc-9468-5abee591de2a",
+      "config": {
+        "algorithm": "insertion_sort",
+        "input": {
+          "seed": 42,
+          "distribution": "random",
+          "size": 3,
+          "values": [
+            3,
+            1,
+            2
+          ]
+        },
+        "visualization": {
+          "enabled": true
+        },
+        "metrics": [
+          "comparisons",
+          "swaps",
+          "elapsed_ms"
+        ]
+      },
+      "input": [
+        3,
+        1,
+        2
+      ],
+      "output": [
+        1,
+        2,
+        3
+      ],
+      "metrics": {
+        "comparisons": 3.0,
+        "swaps": 0.0,
+        "writes": 4.0,
+        "max_recursion_depth": 0.0,
+        "elapsed_ms": 0.011300000551273115
+      },
+      "validation": {
+        "valid": true,
+        "reason": null
+      },
+      "trace_len": 9,
+      "trace_truncated": false,
+      "pass": true,
+      "evidence": {
+        "sqlite_match": {
+          "matched": true,
+          "http_output": [
+            1,
+            2,
+            3
+          ],
+          "sqlite_output": [
+            1,
+            2,
+            3
+          ],
+          "run_id": "f16836f2-6343-43d4-8959-6be1c376dbfd",
+          "get_request_id": "43bc81d4-d788-4988-ad4b-784db99de5f3"
+        }
+      },
+      "review_status": "pending"
+    },
+    {
+      "case_id": "EXE-quick_sort",
+      "category": "exe-run",
+      "http_status": 200,
+      "request_id": "66517e26-f241-40d1-b9bc-7686daa6ed23",
+      "run_id": "8bc569b8-b744-4276-b9df-6854f94bd0f8",
+      "session_id": "8244f5f6-9ae6-4a5d-a28e-65f6cb57c22f",
+      "config": {
+        "algorithm": "quick_sort",
+        "input": {
+          "seed": 42,
+          "distribution": "random",
+          "size": 3,
+          "values": [
+            3,
+            1,
+            2
+          ]
+        },
+        "visualization": {
+          "enabled": true
+        },
+        "metrics": [
+          "comparisons",
+          "swaps",
+          "elapsed_ms"
+        ]
+      },
+      "input": [
+        3,
+        1,
+        2
+      ],
+      "output": [
+        1,
+        2,
+        3
+      ],
+      "metrics": {
+        "comparisons": 3.0,
+        "swaps": 2.0,
+        "writes": 0.0,
+        "max_recursion_depth": 2.0,
+        "elapsed_ms": 0.01320000046689529
+      },
+      "validation": {
+        "valid": true,
+        "reason": null
+      },
+      "trace_len": 9,
+      "trace_truncated": false,
+      "pass": true,
+      "evidence": {
+        "sqlite_match": {
+          "matched": true,
+          "http_output": [
+            1,
+            2,
+            3
+          ],
+          "sqlite_output": [
+            1,
+            2,
+            3
+          ],
+          "run_id": "8bc569b8-b744-4276-b9df-6854f94bd0f8",
+          "get_request_id": "fe704380-68a5-4b4d-84c4-d1db82a6e2a3"
+        }
+      },
+      "review_status": "pending"
+    },
+    {
+      "case_id": "EXE-merge_sort",
+      "category": "exe-run",
+      "http_status": 200,
+      "request_id": "69dcf58b-4849-48ac-a821-79edc4f8f90d",
+      "run_id": "e627df63-fa4c-47e0-91b6-f914b30fe219",
+      "session_id": "45f88dfd-f190-4b74-bf69-20f4696741f9",
+      "config": {
+        "algorithm": "merge_sort",
+        "input": {
+          "seed": 42,
+          "distribution": "random",
+          "size": 3,
+          "values": [
+            3,
+            1,
+            2
+          ]
+        },
+        "visualization": {
+          "enabled": true
+        },
+        "metrics": [
+          "comparisons",
+          "swaps",
+          "elapsed_ms"
+        ]
+      },
+      "input": [
+        3,
+        1,
+        2
+      ],
+      "output": [
+        1,
+        2,
+        3
+      ],
+      "metrics": {
+        "comparisons": 3.0,
+        "swaps": 0.0,
+        "writes": 5.0,
+        "max_recursion_depth": 2.0,
+        "elapsed_ms": 0.014999999621068127
+      },
+      "validation": {
+        "valid": true,
+        "reason": null
+      },
+      "trace_len": 10,
+      "trace_truncated": false,
+      "pass": true,
+      "evidence": {
+        "sqlite_match": {
+          "matched": true,
+          "http_output": [
+            1,
+            2,
+            3
+          ],
+          "sqlite_output": [
+            1,
+            2,
+            3
+          ],
+          "run_id": "e627df63-fa4c-47e0-91b6-f914b30fe219",
+          "get_request_id": "7bf21e92-09f6-4afc-91fa-11bb5947c691"
+        }
+      },
+      "review_status": "pending"
+    },
+    {
+      "case_id": "RAG-CHAT-001",
+      "category": "rag-basic-retrieval",
+      "http_status": 200,
+      "request_id": "a83a5eb3-6792-423d-97ec-d3ec1dc1e3fa",
+      "sources": [
+        "SORT-001",
+        "SORT-004",
+        "SORT-005",
+        "SORT-016"
+      ],
+      "answer_preview": "根据检索到的 4 条知识条目，相关信息如下：\n[SORT-001] 冒泡排序基本定义：冒泡排序重复遍历数组，比较相邻元素并在顺序错误时交换，使较大元素逐步移动到末尾。每轮至少确定一个最终位置。\n[SORT-004] 冒泡排序稳定性：冒泡排序是稳定排序：相等元素之间不发生交换，相对顺序保持不变。稳定性前提是交换条件严格使用大于而非大于等于。\n[SORT-005] 冒泡排序空间复杂度：冒泡排序为原地排",
+      "pass": true,
+      "evidence": {
+        "endpoints": [
+          "POST /chat"
+        ],
+        "notes": "基础检索摘要，非 Qwen 生成"
+      },
+      "review_status": "pending"
+    },
+    {
+      "case_id": "PARSE-001",
+      "category": "parse-provider",
+      "http_status": 503,
+      "request_id": "b3697c53-4c5a-44e9-afff-c1f83d14818d",
+      "error_code": "MODEL_UNAVAILABLE",
+      "pass": true,
+      "evidence": {
+        "notes": "本分支无 QWEN_API_KEY；真实 Qwen 复验未完成，PASS 指 503 契约正确而非模型可用"
+      },
+      "review_status": "pending"
+    },
+    {
+      "case_id": "ERR-VAL-001",
+      "category": "error-contract",
+      "http_status": 422,
+      "request_id": "b3756907-8338-4157-b8a4-ee1de90a798e",
+      "error_code": "VALIDATION_ERROR",
+      "pass": true,
+      "evidence": {
+        "expected": "422 VALIDATION_ERROR"
+      },
+      "review_status": "pending"
+    },
+    {
+      "case_id": "ERR-CONTEXT-001",
+      "category": "error-contract",
+      "http_status": 409,
+      "request_id": "8206d70f-6c91-4f07-a147-7ba42d76144f",
+      "error_code": "CONTEXT_CONFLICT",
+      "pass": true,
+      "evidence": {
+        "expected": "409 CONTEXT_CONFLICT",
+        "real_session_id": null
+      },
+      "review_status": "pending"
+    },
+    {
+      "case_id": "CONV-MULTI-001",
+      "category": "multi-turn",
+      "http_status": 200,
+      "request_id": "8be2b88a-08f2-4156-b765-7e53af7e4578",
+      "run_id": "5b37d7b3-db10-4d8b-92bf-0732c9ae44df",
+      "session_id": "e16688e6-1ed2-486f-9e50-4b05eff355ea",
+      "output": [
+        1,
+        2,
+        5,
+        8,
+        9
+      ],
+      "validation": {
+        "valid": true,
+        "reason": null
+      },
+      "revise_1_changes": null,
+      "revise_2_changes": null,
+      "pass": true,
+      "evidence": {
+        "revise_1_http": 200,
+        "revise_2_http": 200
+      },
+      "review_status": "pending"
+    }
+  ],
+  "summary": {
+    "total": 11,
+    "passed": 11,
+    "failed": 0,
+    "categories": [
+      "error-contract",
+      "exe-capability",
+      "exe-run",
+      "infra",
+      "multi-turn",
+      "parse-provider",
+      "rag-basic-retrieval"
+    ]
+  },
+  "elapsed_s": 8.52
+}
