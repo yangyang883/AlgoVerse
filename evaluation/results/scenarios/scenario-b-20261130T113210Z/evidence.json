@@ -1,0 +1,2105 @@
+{
+  "scenario": "B: conversation local revision + same-input comparison",
+  "generated_at": "20261130T113210Z",
+  "base_url": "http://127.0.0.1:8000",
+  "session_id": "f5e10962-d6f5-4263-a656-ba59108bd588",
+  "step_plan": [
+    {
+      "step": 1,
+      "name": "create_conversation",
+      "input": "POST /conversations {config: bubble_sort, values=[5,3,8,1,9,2]}",
+      "expect": "200, session_id 非空, current_algorithm=bubble_sort",
+      "on_error": "非 200 记录错误并终止后续步骤"
+    },
+    {
+      "step": 2,
+      "name": "revise_algorithm_only",
+      "input": "POST /conversations/{id}/revise {changes:{algorithm:quick_sort}}",
+      "expect": "200, current_algorithm=quick_sort, last_config.input.values 仍为原数组（局部修订不覆写）",
+      "on_error": "422/409 记录并终止；若 values 被覆写则断言失败"
+    },
+    {
+      "step": 3,
+      "name": "run_after_revise",
+      "input": "POST /experiments/run, body=会话 last_config, header X-Session-ID",
+      "expect": "200, algorithm=quick_sort, output 已排序",
+      "on_error": "CONFIG_CONFLICT 说明会话/run 配置不一致，记录并终止"
+    },
+    {
+      "step": 4,
+      "name": "run_baseline_bubble",
+      "input": "POST /experiments/run, body=原始 bubble_sort 配置（无 header）",
+      "expect": "200, algorithm=bubble_sort, output 与 step3 相同（同输入同结果）",
+      "on_error": "非 200 记录"
+    },
+    {
+      "step": 5,
+      "name": "compare_same_input",
+      "input": "POST /experiments/compare {run_ids:[quick,bubble]}",
+      "expect": "200, 两 run 输入一致",
+      "on_error": "409 = 输入不一致；404 = run 记录缺失"
+    }
+  ],
+  "run_ids": {
+    "quick_after_revise": "cfdec8b0-1822-4529-9083-97edb62024ae",
+    "bubble_baseline": "dc712ae1-0b56-4620-ba90-8b6d2217c9fa"
+  },
+  "states": {
+    "after_create": {
+      "session_id": "f5e10962-d6f5-4263-a656-ba59108bd588",
+      "current_algorithm": "bubble_sort",
+      "last_config": {
+        "schema_version": "1.0",
+        "algorithm": "bubble_sort",
+        "mode": "experiment",
+        "input": {
+          "size": 6,
+          "distribution": "random",
+          "seed": 42,
+          "values": [
+            5,
+            3,
+            8,
+            1,
+            9,
+            2
+          ]
+        },
+        "parameters": {},
+        "visualization": {
+          "enabled": true
+        },
+        "metrics": [
+          "comparisons",
+          "swaps"
+        ]
+      },
+      "last_run_id": null,
+      "summary": "",
+      "modified_fields": []
+    },
+    "after_revise": {
+      "session_id": "f5e10962-d6f5-4263-a656-ba59108bd588",
+      "current_algorithm": "quick_sort",
+      "last_config": {
+        "schema_version": "1.0",
+        "algorithm": "quick_sort",
+        "mode": "experiment",
+        "input": {
+          "size": 6,
+          "distribution": "random",
+          "seed": 42,
+          "values": [
+            5,
+            3,
+            8,
+            1,
+            9,
+            2
+          ]
+        },
+        "parameters": {},
+        "visualization": {
+          "enabled": true
+        },
+        "metrics": [
+          "comparisons",
+          "swaps"
+        ]
+      },
+      "last_run_id": null,
+      "summary": "",
+      "modified_fields": [
+        "algorithm"
+      ]
+    }
+  },
+  "responses": {
+    "revise": {
+      "session_id": "f5e10962-d6f5-4263-a656-ba59108bd588",
+      "current_algorithm": "quick_sort",
+      "last_config": {
+        "schema_version": "1.0",
+        "algorithm": "quick_sort",
+        "mode": "experiment",
+        "input": {
+          "size": 6,
+          "distribution": "random",
+          "seed": 42,
+          "values": [
+            5,
+            3,
+            8,
+            1,
+            9,
+            2
+          ]
+        },
+        "parameters": {},
+        "visualization": {
+          "enabled": true
+        },
+        "metrics": [
+          "comparisons",
+          "swaps"
+        ]
+      },
+      "last_run_id": null,
+      "summary": "",
+      "modified_fields": [
+        "algorithm"
+      ]
+    },
+    "quick_run": {
+      "run_id": "cfdec8b0-1822-4529-9083-97edb62024ae",
+      "status": "completed",
+      "config": {
+        "schema_version": "1.0",
+        "algorithm": "quick_sort",
+        "mode": "experiment",
+        "input": {
+          "size": 6,
+          "distribution": "random",
+          "seed": 42,
+          "values": [
+            5,
+            3,
+            8,
+            1,
+            9,
+            2
+          ]
+        },
+        "parameters": {},
+        "visualization": {
+          "enabled": true
+        },
+        "metrics": [
+          "comparisons",
+          "swaps"
+        ]
+      },
+      "input": [
+        5,
+        3,
+        8,
+        1,
+        9,
+        2
+      ],
+      "output": [
+        1,
+        2,
+        3,
+        5,
+        8,
+        9
+      ],
+      "metrics": {
+        "comparisons": 8.0,
+        "swaps": 6.0,
+        "writes": 0.0,
+        "max_recursion_depth": 2.0,
+        "elapsed_ms": 0.02429999949526973
+      },
+      "validation": {
+        "valid": true,
+        "reason": null
+      },
+      "trace": [
+        {
+          "step": 1,
+          "type": "initial",
+          "indices": [],
+          "array": [
+            5,
+            3,
+            8,
+            1,
+            9,
+            2
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 2,
+          "type": "pivot",
+          "indices": [
+            0
+          ],
+          "array": [
+            5,
+            3,
+            8,
+            1,
+            9,
+            2
+          ],
+          "metadata": {
+            "strategy": "first",
+            "pivot_value": 5,
+            "low": 0,
+            "high": 5
+          }
+        },
+        {
+          "step": 3,
+          "type": "compare",
+          "indices": [
+            1,
+            0
+          ],
+          "array": [
+            5,
+            3,
+            8,
+            1,
+            9,
+            2
+          ],
+          "metadata": {
+            "pivot_value": 5
+          }
+        },
+        {
+          "step": 4,
+          "type": "compare",
+          "indices": [
+            2,
+            0
+          ],
+          "array": [
+            5,
+            3,
+            8,
+            1,
+            9,
+            2
+          ],
+          "metadata": {
+            "pivot_value": 5
+          }
+        },
+        {
+          "step": 5,
+          "type": "compare",
+          "indices": [
+            3,
+            0
+          ],
+          "array": [
+            5,
+            3,
+            8,
+            1,
+            9,
+            2
+          ],
+          "metadata": {
+            "pivot_value": 5
+          }
+        },
+        {
+          "step": 6,
+          "type": "swap",
+          "indices": [
+            2,
+            3
+          ],
+          "array": [
+            5,
+            3,
+            1,
+            8,
+            9,
+            2
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 7,
+          "type": "compare",
+          "indices": [
+            4,
+            0
+          ],
+          "array": [
+            5,
+            3,
+            1,
+            8,
+            9,
+            2
+          ],
+          "metadata": {
+            "pivot_value": 5
+          }
+        },
+        {
+          "step": 8,
+          "type": "compare",
+          "indices": [
+            5,
+            0
+          ],
+          "array": [
+            5,
+            3,
+            1,
+            8,
+            9,
+            2
+          ],
+          "metadata": {
+            "pivot_value": 5
+          }
+        },
+        {
+          "step": 9,
+          "type": "swap",
+          "indices": [
+            3,
+            5
+          ],
+          "array": [
+            5,
+            3,
+            1,
+            2,
+            9,
+            8
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 10,
+          "type": "swap",
+          "indices": [
+            0,
+            3
+          ],
+          "array": [
+            2,
+            3,
+            1,
+            5,
+            9,
+            8
+          ],
+          "metadata": {
+            "reason": "place_pivot"
+          }
+        },
+        {
+          "step": 11,
+          "type": "pivot",
+          "indices": [
+            0
+          ],
+          "array": [
+            2,
+            3,
+            1,
+            5,
+            9,
+            8
+          ],
+          "metadata": {
+            "strategy": "first",
+            "pivot_value": 2,
+            "low": 0,
+            "high": 2
+          }
+        },
+        {
+          "step": 12,
+          "type": "compare",
+          "indices": [
+            1,
+            0
+          ],
+          "array": [
+            2,
+            3,
+            1,
+            5,
+            9,
+            8
+          ],
+          "metadata": {
+            "pivot_value": 2
+          }
+        },
+        {
+          "step": 13,
+          "type": "compare",
+          "indices": [
+            2,
+            0
+          ],
+          "array": [
+            2,
+            3,
+            1,
+            5,
+            9,
+            8
+          ],
+          "metadata": {
+            "pivot_value": 2
+          }
+        },
+        {
+          "step": 14,
+          "type": "swap",
+          "indices": [
+            1,
+            2
+          ],
+          "array": [
+            2,
+            1,
+            3,
+            5,
+            9,
+            8
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 15,
+          "type": "swap",
+          "indices": [
+            0,
+            1
+          ],
+          "array": [
+            1,
+            2,
+            3,
+            5,
+            9,
+            8
+          ],
+          "metadata": {
+            "reason": "place_pivot"
+          }
+        },
+        {
+          "step": 16,
+          "type": "pivot",
+          "indices": [
+            4
+          ],
+          "array": [
+            1,
+            2,
+            3,
+            5,
+            9,
+            8
+          ],
+          "metadata": {
+            "strategy": "first",
+            "pivot_value": 9,
+            "low": 4,
+            "high": 5
+          }
+        },
+        {
+          "step": 17,
+          "type": "compare",
+          "indices": [
+            5,
+            4
+          ],
+          "array": [
+            1,
+            2,
+            3,
+            5,
+            9,
+            8
+          ],
+          "metadata": {
+            "pivot_value": 9
+          }
+        },
+        {
+          "step": 18,
+          "type": "swap",
+          "indices": [
+            4,
+            5
+          ],
+          "array": [
+            1,
+            2,
+            3,
+            5,
+            8,
+            9
+          ],
+          "metadata": {
+            "reason": "place_pivot"
+          }
+        },
+        {
+          "step": 19,
+          "type": "complete",
+          "indices": [],
+          "array": [
+            1,
+            2,
+            3,
+            5,
+            8,
+            9
+          ],
+          "metadata": {}
+        }
+      ],
+      "trace_truncated": false,
+      "created_at": "2026-11-30T11:32:10.698370Z"
+    },
+    "bubble_run": {
+      "run_id": "dc712ae1-0b56-4620-ba90-8b6d2217c9fa",
+      "status": "completed",
+      "config": {
+        "schema_version": "1.0",
+        "algorithm": "bubble_sort",
+        "mode": "experiment",
+        "input": {
+          "size": 6,
+          "distribution": "random",
+          "seed": 42,
+          "values": [
+            5,
+            3,
+            8,
+            1,
+            9,
+            2
+          ]
+        },
+        "parameters": {},
+        "visualization": {
+          "enabled": true
+        },
+        "metrics": [
+          "comparisons",
+          "swaps"
+        ]
+      },
+      "input": [
+        5,
+        3,
+        8,
+        1,
+        9,
+        2
+      ],
+      "output": [
+        1,
+        2,
+        3,
+        5,
+        8,
+        9
+      ],
+      "metrics": {
+        "comparisons": 15.0,
+        "swaps": 8.0,
+        "writes": 0.0,
+        "max_recursion_depth": 0.0,
+        "elapsed_ms": 0.022000000171829015
+      },
+      "validation": {
+        "valid": true,
+        "reason": null
+      },
+      "trace": [
+        {
+          "step": 1,
+          "type": "initial",
+          "indices": [],
+          "array": [
+            5,
+            3,
+            8,
+            1,
+            9,
+            2
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 2,
+          "type": "compare",
+          "indices": [
+            0,
+            1
+          ],
+          "array": [
+            5,
+            3,
+            8,
+            1,
+            9,
+            2
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 3,
+          "type": "swap",
+          "indices": [
+            0,
+            1
+          ],
+          "array": [
+            3,
+            5,
+            8,
+            1,
+            9,
+            2
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 4,
+          "type": "compare",
+          "indices": [
+            1,
+            2
+          ],
+          "array": [
+            3,
+            5,
+            8,
+            1,
+            9,
+            2
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 5,
+          "type": "compare",
+          "indices": [
+            2,
+            3
+          ],
+          "array": [
+            3,
+            5,
+            8,
+            1,
+            9,
+            2
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 6,
+          "type": "swap",
+          "indices": [
+            2,
+            3
+          ],
+          "array": [
+            3,
+            5,
+            1,
+            8,
+            9,
+            2
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 7,
+          "type": "compare",
+          "indices": [
+            3,
+            4
+          ],
+          "array": [
+            3,
+            5,
+            1,
+            8,
+            9,
+            2
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 8,
+          "type": "compare",
+          "indices": [
+            4,
+            5
+          ],
+          "array": [
+            3,
+            5,
+            1,
+            8,
+            9,
+            2
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 9,
+          "type": "swap",
+          "indices": [
+            4,
+            5
+          ],
+          "array": [
+            3,
+            5,
+            1,
+            8,
+            2,
+            9
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 10,
+          "type": "compare",
+          "indices": [
+            0,
+            1
+          ],
+          "array": [
+            3,
+            5,
+            1,
+            8,
+            2,
+            9
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 11,
+          "type": "compare",
+          "indices": [
+            1,
+            2
+          ],
+          "array": [
+            3,
+            5,
+            1,
+            8,
+            2,
+            9
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 12,
+          "type": "swap",
+          "indices": [
+            1,
+            2
+          ],
+          "array": [
+            3,
+            1,
+            5,
+            8,
+            2,
+            9
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 13,
+          "type": "compare",
+          "indices": [
+            2,
+            3
+          ],
+          "array": [
+            3,
+            1,
+            5,
+            8,
+            2,
+            9
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 14,
+          "type": "compare",
+          "indices": [
+            3,
+            4
+          ],
+          "array": [
+            3,
+            1,
+            5,
+            8,
+            2,
+            9
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 15,
+          "type": "swap",
+          "indices": [
+            3,
+            4
+          ],
+          "array": [
+            3,
+            1,
+            5,
+            2,
+            8,
+            9
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 16,
+          "type": "compare",
+          "indices": [
+            0,
+            1
+          ],
+          "array": [
+            3,
+            1,
+            5,
+            2,
+            8,
+            9
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 17,
+          "type": "swap",
+          "indices": [
+            0,
+            1
+          ],
+          "array": [
+            1,
+            3,
+            5,
+            2,
+            8,
+            9
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 18,
+          "type": "compare",
+          "indices": [
+            1,
+            2
+          ],
+          "array": [
+            1,
+            3,
+            5,
+            2,
+            8,
+            9
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 19,
+          "type": "compare",
+          "indices": [
+            2,
+            3
+          ],
+          "array": [
+            1,
+            3,
+            5,
+            2,
+            8,
+            9
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 20,
+          "type": "swap",
+          "indices": [
+            2,
+            3
+          ],
+          "array": [
+            1,
+            3,
+            2,
+            5,
+            8,
+            9
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 21,
+          "type": "compare",
+          "indices": [
+            0,
+            1
+          ],
+          "array": [
+            1,
+            3,
+            2,
+            5,
+            8,
+            9
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 22,
+          "type": "compare",
+          "indices": [
+            1,
+            2
+          ],
+          "array": [
+            1,
+            3,
+            2,
+            5,
+            8,
+            9
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 23,
+          "type": "swap",
+          "indices": [
+            1,
+            2
+          ],
+          "array": [
+            1,
+            2,
+            3,
+            5,
+            8,
+            9
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 24,
+          "type": "compare",
+          "indices": [
+            0,
+            1
+          ],
+          "array": [
+            1,
+            2,
+            3,
+            5,
+            8,
+            9
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 25,
+          "type": "complete",
+          "indices": [],
+          "array": [
+            1,
+            2,
+            3,
+            5,
+            8,
+            9
+          ],
+          "metadata": {}
+        }
+      ],
+      "trace_truncated": false,
+      "created_at": "2026-11-30T11:32:10.711072Z"
+    },
+    "compare": {
+      "data": {
+        "runs": [
+          {
+            "run_id": "cfdec8b0-1822-4529-9083-97edb62024ae",
+            "status": "completed",
+            "config": {
+              "schema_version": "1.0",
+              "algorithm": "quick_sort",
+              "mode": "experiment",
+              "input": {
+                "size": 6,
+                "distribution": "random",
+                "seed": 42,
+                "values": [
+                  5,
+                  3,
+                  8,
+                  1,
+                  9,
+                  2
+                ]
+              },
+              "parameters": {},
+              "visualization": {
+                "enabled": true
+              },
+              "metrics": [
+                "comparisons",
+                "swaps"
+              ]
+            },
+            "input": [
+              5,
+              3,
+              8,
+              1,
+              9,
+              2
+            ],
+            "output": [
+              1,
+              2,
+              3,
+              5,
+              8,
+              9
+            ],
+            "metrics": {
+              "comparisons": 8.0,
+              "swaps": 6.0,
+              "writes": 0.0,
+              "max_recursion_depth": 2.0,
+              "elapsed_ms": 0.02429999949526973
+            },
+            "validation": {
+              "valid": true,
+              "reason": null
+            },
+            "trace": [
+              {
+                "step": 1,
+                "type": "initial",
+                "indices": [],
+                "array": [
+                  5,
+                  3,
+                  8,
+                  1,
+                  9,
+                  2
+                ],
+                "metadata": {}
+              },
+              {
+                "step": 2,
+                "type": "pivot",
+                "indices": [
+                  0
+                ],
+                "array": [
+                  5,
+                  3,
+                  8,
+                  1,
+                  9,
+                  2
+                ],
+                "metadata": {
+                  "strategy": "first",
+                  "pivot_value": 5,
+                  "low": 0,
+                  "high": 5
+                }
+              },
+              {
+                "step": 3,
+                "type": "compare",
+                "indices": [
+                  1,
+                  0
+                ],
+                "array": [
+                  5,
+                  3,
+                  8,
+                  1,
+                  9,
+                  2
+                ],
+                "metadata": {
+                  "pivot_value": 5
+                }
+              },
+              {
+                "step": 4,
+                "type": "compare",
+                "indices": [
+                  2,
+                  0
+                ],
+                "array": [
+                  5,
+                  3,
+                  8,
+                  1,
+                  9,
+                  2
+                ],
+                "metadata": {
+                  "pivot_value": 5
+                }
+              },
+              {
+                "step": 5,
+                "type": "compare",
+                "indices": [
+                  3,
+                  0
+                ],
+                "array": [
+                  5,
+                  3,
+                  8,
+                  1,
+                  9,
+                  2
+                ],
+                "metadata": {
+                  "pivot_value": 5
+                }
+              },
+              {
+                "step": 6,
+                "type": "swap",
+                "indices": [
+                  2,
+                  3
+                ],
+                "array": [
+                  5,
+                  3,
+                  1,
+                  8,
+                  9,
+                  2
+                ],
+                "metadata": {}
+              },
+              {
+                "step": 7,
+                "type": "compare",
+                "indices": [
+                  4,
+                  0
+                ],
+                "array": [
+                  5,
+                  3,
+                  1,
+                  8,
+                  9,
+                  2
+                ],
+                "metadata": {
+                  "pivot_value": 5
+                }
+              },
+              {
+                "step": 8,
+                "type": "compare",
+                "indices": [
+                  5,
+                  0
+                ],
+                "array": [
+                  5,
+                  3,
+                  1,
+                  8,
+                  9,
+                  2
+                ],
+                "metadata": {
+                  "pivot_value": 5
+                }
+              },
+              {
+                "step": 9,
+                "type": "swap",
+                "indices": [
+                  3,
+                  5
+                ],
+                "array": [
+                  5,
+                  3,
+                  1,
+                  2,
+                  9,
+                  8
+                ],
+                "metadata": {}
+              },
+              {
+                "step": 10,
+                "type": "swap",
+                "indices": [
+                  0,
+                  3
+                ],
+                "array": [
+                  2,
+                  3,
+                  1,
+                  5,
+                  9,
+                  8
+                ],
+                "metadata": {
+                  "reason": "place_pivot"
+                }
+              },
+              {
+                "step": 11,
+                "type": "pivot",
+                "indices": [
+                  0
+                ],
+                "array": [
+                  2,
+                  3,
+                  1,
+                  5,
+                  9,
+                  8
+                ],
+                "metadata": {
+                  "strategy": "first",
+                  "pivot_value": 2,
+                  "low": 0,
+                  "high": 2
+                }
+              },
+              {
+                "step": 12,
+                "type": "compare",
+                "indices": [
+                  1,
+                  0
+                ],
+                "array": [
+                  2,
+                  3,
+                  1,
+                  5,
+                  9,
+                  8
+                ],
+                "metadata": {
+                  "pivot_value": 2
+                }
+              },
+              {
+                "step": 13,
+                "type": "compare",
+                "indices": [
+                  2,
+                  0
+                ],
+                "array": [
+                  2,
+                  3,
+                  1,
+                  5,
+                  9,
+                  8
+                ],
+                "metadata": {
+                  "pivot_value": 2
+                }
+              },
+              {
+                "step": 14,
+                "type": "swap",
+                "indices": [
+                  1,
+                  2
+                ],
+                "array": [
+                  2,
+                  1,
+                  3,
+                  5,
+                  9,
+                  8
+                ],
+                "metadata": {}
+              },
+              {
+                "step": 15,
+                "type": "swap",
+                "indices": [
+                  0,
+                  1
+                ],
+                "array": [
+                  1,
+                  2,
+                  3,
+                  5,
+                  9,
+                  8
+                ],
+                "metadata": {
+                  "reason": "place_pivot"
+                }
+              },
+              {
+                "step": 16,
+                "type": "pivot",
+                "indices": [
+                  4
+                ],
+                "array": [
+                  1,
+                  2,
+                  3,
+                  5,
+                  9,
+                  8
+                ],
+                "metadata": {
+                  "strategy": "first",
+                  "pivot_value": 9,
+                  "low": 4,
+                  "high": 5
+                }
+              },
+              {
+                "step": 17,
+                "type": "compare",
+                "indices": [
+                  5,
+                  4
+                ],
+                "array": [
+                  1,
+                  2,
+                  3,
+                  5,
+                  9,
+                  8
+                ],
+                "metadata": {
+                  "pivot_value": 9
+                }
+              },
+              {
+                "step": 18,
+                "type": "swap",
+                "indices": [
+                  4,
+                  5
+                ],
+                "array": [
+                  1,
+                  2,
+                  3,
+                  5,
+                  8,
+                  9
+                ],
+                "metadata": {
+                  "reason": "place_pivot"
+                }
+              },
+              {
+                "step": 19,
+                "type": "complete",
+                "indices": [],
+                "array": [
+                  1,
+                  2,
+                  3,
+                  5,
+                  8,
+                  9
+                ],
+                "metadata": {}
+              }
+            ],
+            "trace_truncated": false,
+            "created_at": "2026-11-30T11:32:10.698370Z"
+          },
+          {
+            "run_id": "dc712ae1-0b56-4620-ba90-8b6d2217c9fa",
+            "status": "completed",
+            "config": {
+              "schema_version": "1.0",
+              "algorithm": "bubble_sort",
+              "mode": "experiment",
+              "input": {
+                "size": 6,
+                "distribution": "random",
+                "seed": 42,
+                "values": [
+                  5,
+                  3,
+                  8,
+                  1,
+                  9,
+                  2
+                ]
+              },
+              "parameters": {},
+              "visualization": {
+                "enabled": true
+              },
+              "metrics": [
+                "comparisons",
+                "swaps"
+              ]
+            },
+            "input": [
+              5,
+              3,
+              8,
+              1,
+              9,
+              2
+            ],
+            "output": [
+              1,
+              2,
+              3,
+              5,
+              8,
+              9
+            ],
+            "metrics": {
+              "comparisons": 15.0,
+              "swaps": 8.0,
+              "writes": 0.0,
+              "max_recursion_depth": 0.0,
+              "elapsed_ms": 0.022000000171829015
+            },
+            "validation": {
+              "valid": true,
+              "reason": null
+            },
+            "trace": [
+              {
+                "step": 1,
+                "type": "initial",
+                "indices": [],
+                "array": [
+                  5,
+                  3,
+                  8,
+                  1,
+                  9,
+                  2
+                ],
+                "metadata": {}
+              },
+              {
+                "step": 2,
+                "type": "compare",
+                "indices": [
+                  0,
+                  1
+                ],
+                "array": [
+                  5,
+                  3,
+                  8,
+                  1,
+                  9,
+                  2
+                ],
+                "metadata": {}
+              },
+              {
+                "step": 3,
+                "type": "swap",
+                "indices": [
+                  0,
+                  1
+                ],
+                "array": [
+                  3,
+                  5,
+                  8,
+                  1,
+                  9,
+                  2
+                ],
+                "metadata": {}
+              },
+              {
+                "step": 4,
+                "type": "compare",
+                "indices": [
+                  1,
+                  2
+                ],
+                "array": [
+                  3,
+                  5,
+                  8,
+                  1,
+                  9,
+                  2
+                ],
+                "metadata": {}
+              },
+              {
+                "step": 5,
+                "type": "compare",
+                "indices": [
+                  2,
+                  3
+                ],
+                "array": [
+                  3,
+                  5,
+                  8,
+                  1,
+                  9,
+                  2
+                ],
+                "metadata": {}
+              },
+              {
+                "step": 6,
+                "type": "swap",
+                "indices": [
+                  2,
+                  3
+                ],
+                "array": [
+                  3,
+                  5,
+                  1,
+                  8,
+                  9,
+                  2
+                ],
+                "metadata": {}
+              },
+              {
+                "step": 7,
+                "type": "compare",
+                "indices": [
+                  3,
+                  4
+                ],
+                "array": [
+                  3,
+                  5,
+                  1,
+                  8,
+                  9,
+                  2
+                ],
+                "metadata": {}
+              },
+              {
+                "step": 8,
+                "type": "compare",
+                "indices": [
+                  4,
+                  5
+                ],
+                "array": [
+                  3,
+                  5,
+                  1,
+                  8,
+                  9,
+                  2
+                ],
+                "metadata": {}
+              },
+              {
+                "step": 9,
+                "type": "swap",
+                "indices": [
+                  4,
+                  5
+                ],
+                "array": [
+                  3,
+                  5,
+                  1,
+                  8,
+                  2,
+                  9
+                ],
+                "metadata": {}
+              },
+              {
+                "step": 10,
+                "type": "compare",
+                "indices": [
+                  0,
+                  1
+                ],
+                "array": [
+                  3,
+                  5,
+                  1,
+                  8,
+                  2,
+                  9
+                ],
+                "metadata": {}
+              },
+              {
+                "step": 11,
+                "type": "compare",
+                "indices": [
+                  1,
+                  2
+                ],
+                "array": [
+                  3,
+                  5,
+                  1,
+                  8,
+                  2,
+                  9
+                ],
+                "metadata": {}
+              },
+              {
+                "step": 12,
+                "type": "swap",
+                "indices": [
+                  1,
+                  2
+                ],
+                "array": [
+                  3,
+                  1,
+                  5,
+                  8,
+                  2,
+                  9
+                ],
+                "metadata": {}
+              },
+              {
+                "step": 13,
+                "type": "compare",
+                "indices": [
+                  2,
+                  3
+                ],
+                "array": [
+                  3,
+                  1,
+                  5,
+                  8,
+                  2,
+                  9
+                ],
+                "metadata": {}
+              },
+              {
+                "step": 14,
+                "type": "compare",
+                "indices": [
+                  3,
+                  4
+                ],
+                "array": [
+                  3,
+                  1,
+                  5,
+                  8,
+                  2,
+                  9
+                ],
+                "metadata": {}
+              },
+              {
+                "step": 15,
+                "type": "swap",
+                "indices": [
+                  3,
+                  4
+                ],
+                "array": [
+                  3,
+                  1,
+                  5,
+                  2,
+                  8,
+                  9
+                ],
+                "metadata": {}
+              },
+              {
+                "step": 16,
+                "type": "compare",
+                "indices": [
+                  0,
+                  1
+                ],
+                "array": [
+                  3,
+                  1,
+                  5,
+                  2,
+                  8,
+                  9
+                ],
+                "metadata": {}
+              },
+              {
+                "step": 17,
+                "type": "swap",
+                "indices": [
+                  0,
+                  1
+                ],
+                "array": [
+                  1,
+                  3,
+                  5,
+                  2,
+                  8,
+                  9
+                ],
+                "metadata": {}
+              },
+              {
+                "step": 18,
+                "type": "compare",
+                "indices": [
+                  1,
+                  2
+                ],
+                "array": [
+                  1,
+                  3,
+                  5,
+                  2,
+                  8,
+                  9
+                ],
+                "metadata": {}
+              },
+              {
+                "step": 19,
+                "type": "compare",
+                "indices": [
+                  2,
+                  3
+                ],
+                "array": [
+                  1,
+                  3,
+                  5,
+                  2,
+                  8,
+                  9
+                ],
+                "metadata": {}
+              },
+              {
+                "step": 20,
+                "type": "swap",
+                "indices": [
+                  2,
+                  3
+                ],
+                "array": [
+                  1,
+                  3,
+                  2,
+                  5,
+                  8,
+                  9
+                ],
+                "metadata": {}
+              },
+              {
+                "step": 21,
+                "type": "compare",
+                "indices": [
+                  0,
+                  1
+                ],
+                "array": [
+                  1,
+                  3,
+                  2,
+                  5,
+                  8,
+                  9
+                ],
+                "metadata": {}
+              },
+              {
+                "step": 22,
+                "type": "compare",
+                "indices": [
+                  1,
+                  2
+                ],
+                "array": [
+                  1,
+                  3,
+                  2,
+                  5,
+                  8,
+                  9
+                ],
+                "metadata": {}
+              },
+              {
+                "step": 23,
+                "type": "swap",
+                "indices": [
+                  1,
+                  2
+                ],
+                "array": [
+                  1,
+                  2,
+                  3,
+                  5,
+                  8,
+                  9
+                ],
+                "metadata": {}
+              },
+              {
+                "step": 24,
+                "type": "compare",
+                "indices": [
+                  0,
+                  1
+                ],
+                "array": [
+                  1,
+                  2,
+                  3,
+                  5,
+                  8,
+                  9
+                ],
+                "metadata": {}
+              },
+              {
+                "step": 25,
+                "type": "complete",
+                "indices": [],
+                "array": [
+                  1,
+                  2,
+                  3,
+                  5,
+                  8,
+                  9
+                ],
+                "metadata": {}
+              }
+            ],
+            "trace_truncated": false,
+            "created_at": "2026-11-30T11:32:10.711072Z"
+          }
+        ],
+        "same_input": true
+      },
+      "error": null,
+      "request_id": "9ae1a3d0-c337-4d54-8641-ae2f86e9bcf2"
+    }
+  },
+  "checks": [
+    {
+      "name": "create_http_200",
+      "passed": true,
+      "detail": 200
+    },
+    {
+      "name": "create_has_session",
+      "passed": true,
+      "detail": "f5e10962-d6f5-4263-a656-ba59108bd588"
+    },
+    {
+      "name": "create_algorithm_bubble",
+      "passed": true,
+      "detail": "bubble_sort"
+    },
+    {
+      "name": "revise_http_200",
+      "passed": true,
+      "detail": 200
+    },
+    {
+      "name": "revise_algorithm_quick",
+      "passed": true,
+      "detail": "quick_sort"
+    },
+    {
+      "name": "revise_kept_values",
+      "passed": true,
+      "detail": [
+        5,
+        3,
+        8,
+        1,
+        9,
+        2
+      ]
+    },
+    {
+      "name": "revise_modified_fields_reports_algorithm",
+      "passed": true,
+      "detail": [
+        "algorithm"
+      ]
+    },
+    {
+      "name": "run_after_revise_http_200",
+      "passed": true,
+      "detail": 200
+    },
+    {
+      "name": "run_after_revise_algorithm_quick",
+      "passed": true,
+      "detail": {
+        "schema_version": "1.0",
+        "algorithm": "quick_sort",
+        "mode": "experiment",
+        "input": {
+          "size": 6,
+          "distribution": "random",
+          "seed": 42,
+          "values": [
+            5,
+            3,
+            8,
+            1,
+            9,
+            2
+          ]
+        },
+        "parameters": {},
+        "visualization": {
+          "enabled": true
+        },
+        "metrics": [
+          "comparisons",
+          "swaps"
+        ]
+      }
+    },
+    {
+      "name": "run_after_revise_output_sorted",
+      "passed": true,
+      "detail": [
+        1,
+        2,
+        3,
+        5,
+        8,
+        9
+      ]
+    },
+    {
+      "name": "run_baseline_http_200",
+      "passed": true,
+      "detail": 200
+    },
+    {
+      "name": "run_baseline_output_sorted",
+      "passed": true,
+      "detail": [
+        1,
+        2,
+        3,
+        5,
+        8,
+        9
+      ]
+    },
+    {
+      "name": "same_input_same_output",
+      "passed": true,
+      "detail": {
+        "quick": [
+          1,
+          2,
+          3,
+          5,
+          8,
+          9
+        ],
+        "bubble": [
+          1,
+          2,
+          3,
+          5,
+          8,
+          9
+        ]
+      }
+    },
+    {
+      "name": "compare_http_200",
+      "passed": true,
+      "detail": 200
+    },
+    {
+      "name": "compare_same_input_true",
+      "passed": true,
+      "detail": true
+    }
+  ],
+  "required": [
+    "compare_http_200",
+    "create_has_session",
+    "create_http_200",
+    "revise_algorithm_quick",
+    "revise_http_200",
+    "revise_kept_values",
+    "run_after_revise_http_200",
+    "run_after_revise_output_sorted",
+    "run_baseline_http_200",
+    "run_baseline_output_sorted",
+    "same_input_same_output"
+  ],
+  "failed_required": [],
+  "status": "PASS",
+  "reproduce": "python evaluation/scenarios/scenario_b_conversation_revision.py --base-url http://127.0.0.1:8000"
+}

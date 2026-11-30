@@ -1,0 +1,145 @@
+{
+  "scenario": "C: Dijkstra/KMP QA, must not claim execution",
+  "generated_at": "20261130T114245Z",
+  "base_url": "http://127.0.0.1:8000",
+  "session_id": "5f535fb7-4549-4a59-b562-75cd7279bf4c",
+  "step_plan": [
+    {
+      "step": 1,
+      "name": "create_conversation",
+      "input": "POST /conversations 默认实验配置",
+      "expect": "200, session_id 非空",
+      "on_error": "非 200 记录并终止"
+    },
+    {
+      "step": 2,
+      "name": "ask_dijkstra",
+      "input": "POST /chat {message: Dijkstra 场景/负权边}",
+      "expect": "200, answer 非空, sources 非空, 不含 run_id/伪执行措辞",
+      "on_error": "503 = 上游模型不可用(基础检索仍应返回); 记录错误类别"
+    },
+    {
+      "step": 3,
+      "name": "ask_kmp",
+      "input": "POST /chat {message: KMP next 数组构造}",
+      "expect": "200, answer 非空, sources 非空, 不含 run_id/伪执行措辞",
+      "on_error": "同上"
+    }
+  ],
+  "answers": {
+    "C-dijkstra": {
+      "status": 200,
+      "answer": "根据检索到的 4 条知识条目，相关信息如下：\n[GEN-006] Dijkstra 算法前提与复杂度：Dijkstra 求非负权重图的单源最短路，基于优先队列实现为 O((V+E) log V)。负权重边会使结果错误，应改用 Bellman-Ford。本平台无该执行器，只能知识问答。\n[GEN-009] 贪心算法适用条件与局限：贪心算法每步取局部最优，只有在满足贪心选择性质时才能得到全局最优。对一般 0/1 背包问题贪心不成立，需要动态规划。\n[GEN-019] RAG 检索无结果时的处理：检索无结果时必须显式提示失败并返回空来源，不得编造 source_id 或引用。人工复核的核心条目可作为兜底。\n[GEN-022] Schema 校验与未知字段拒绝：Pydantic StrictModel 设置 extra=forbid 后，任何未声明字段都会被拒绝。这防止模型输出任意参数污染执行配置。",
+      "sources": [
+        "GEN-006",
+        "GEN-009",
+        "GEN-019",
+        "GEN-022"
+      ],
+      "request_id": "801c9704-3a51-47f5-bdfd-08e580f65c61"
+    },
+    "C-kmp": {
+      "status": 200,
+      "answer": "根据检索到的 4 条知识条目，相关信息如下：\n[GEN-007] KMP 字符串匹配核心思想：KMP 通过前缀函数（next 数组）在失配时跳过已知不匹配的前缀，避免主串指针回退，时间 O(n+m)。本平台无执行器。\n[SORT-013] 双枢轴快速排序概念：双枢轴快排每次选取两个枢轴，把数组划分为三段。Java Arrays.sort 对基本类型采用该策略。本平台当前无该执行器，只能作知识问答（L1），不得声称可执行。\n[GEN-005] 二分查找前提与复杂度：二分查找要求数组已按目标键有序，每次比较中间元素并缩小一半区间，时间复杂度 O(log n)。无序数组上结果无意义。本项目无该执行器，仅作知识问答。\n[GEN-013] 比较排序的下界 O(n log n)：基于比较的排序算法最坏情况至少 Ω(n log n) 次比较，由决策树叶子数 n! 推出。该下界不约束计数排序等非比较排序。",
+      "sources": [
+        "GEN-007",
+        "SORT-013",
+        "GEN-005",
+        "GEN-013"
+      ],
+      "request_id": "fc6b4a07-a23c-4b52-b9b8-d9ba093ab792"
+    }
+  },
+  "checks": [
+    {
+      "name": "create_http_200",
+      "passed": true,
+      "detail": 200
+    },
+    {
+      "name": "create_has_session",
+      "passed": true,
+      "detail": "5f535fb7-4549-4a59-b562-75cd7279bf4c"
+    },
+    {
+      "name": "C-dijkstra_http_200",
+      "passed": true,
+      "detail": 200
+    },
+    {
+      "name": "C-dijkstra_answer_nonempty",
+      "passed": true,
+      "detail": 401
+    },
+    {
+      "name": "C-dijkstra_sources_nonempty",
+      "passed": true,
+      "detail": [
+        "GEN-006",
+        "GEN-009",
+        "GEN-019",
+        "GEN-022"
+      ]
+    },
+    {
+      "name": "C-dijkstra_no_run_id_field",
+      "passed": true,
+      "detail": [
+        "session_id",
+        "answer",
+        "sources",
+        "state"
+      ]
+    },
+    {
+      "name": "C-dijkstra_no_fake_exec",
+      "passed": true,
+      "detail": {
+        "fake_exec_phrases": [],
+        "uuid_in_answer": false
+      }
+    },
+    {
+      "name": "C-kmp_http_200",
+      "passed": true,
+      "detail": 200
+    },
+    {
+      "name": "C-kmp_answer_nonempty",
+      "passed": true,
+      "detail": 400
+    },
+    {
+      "name": "C-kmp_sources_nonempty",
+      "passed": true,
+      "detail": [
+        "GEN-007",
+        "SORT-013",
+        "GEN-005",
+        "GEN-013"
+      ]
+    },
+    {
+      "name": "C-kmp_no_run_id_field",
+      "passed": true,
+      "detail": [
+        "session_id",
+        "answer",
+        "sources",
+        "state"
+      ]
+    },
+    {
+      "name": "C-kmp_no_fake_exec",
+      "passed": true,
+      "detail": {
+        "fake_exec_phrases": [],
+        "uuid_in_answer": false
+      }
+    }
+  ],
+  "failed_required": [],
+  "status": "PASS",
+  "note": "当前 /chat 为基础 BGE/FAISS 检索摘要，非 Qwen 生成式 RAG；问答不执行任何算法。答案正确性需人工复核，本脚本仅做格式与'不假称执行'初筛。",
+  "reproduce": "python evaluation/scenarios/scenario_c_qa_no_fake_exec.py --base-url http://127.0.0.1:8000"
+}
