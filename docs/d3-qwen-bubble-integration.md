@@ -90,3 +90,27 @@
 PASS；模型 qwen-flash；提示词 parse-v1.1.0；提交 6cc1a05；seed=42；parse/run/get request_id=59aa3a37-b1fb-4f3b-a4df-183e1b95d350/679020e4-e786-461b-86c7-8295bfd0d4bc/294e5bfa-fd57-47c0-a3a1-27acfc1a7c42；run_id=c4e49931-d91a-4e0e-9509-433038314e3b；输出 [1,2,3]；SQLite 回查一致。脱敏证据：`docs/d3-evidence/qwen-http-20261128T083735Z.json`。
 
 证据中的 `git_commit=6cc1a05` 是运行时 worktree 的基础 HEAD；该次运行同时包含尚未提交的组员 3 D3 补丁，因此不能把它理解为未修改的组员 1 提交单独通过联调。真实 `/parse`、`/run`、GET 由同一脚本启动的隔离 FastAPI 完成，三段 request_id 各自可追踪；`source=qwen`、输入 `[3,1,2]`、输出 `[1,2,3]`、`validation.valid=true`、3 次比较、2 次交换、7 条 TraceEvent 及完整结果回查一致均已从脱敏 JSON 核对。
+
+
+## D3 验收记录归档索引（2026-11-30 由组员 5 核对）
+
+本节只整理既有证据，不新增验收结论，也不把 D3 结果计入 D7 或 main。
+
+| 项 | 值 |
+|---|---|
+| 验收分支 | `codex/d3-qwen-integration`（D3 预览集成 worktree，基于组员 1 PR #6 头提交） |
+| 基础提交 | `6cc1a05`（worktree 基础 HEAD，另含组员 3 尚未提交的 D3 适配补丁） |
+| 验收环境 | D3 预览集成 worktree，脚本启动的隔离 FastAPI，独立临时 SQLite |
+| 输入 → 输出 | `[3, 1, 2]` → `[1, 2, 3]` |
+| run_id | `c4e49931-d91a-4e0e-9509-433038314e3b` |
+| parse request_id | `59aa3a37-b1fb-4f3b-a4df-183e1b95d350` |
+| run request_id | `679020e4-e786-461b-86c7-8295bfd0d4bc` |
+| get request_id | `294e5bfa-fd57-47c0-a3a1-27acfc1a7c42` |
+| 模型 / 提示词 | `qwen-flash` / `parse-v1.1.0` |
+| 指标 | comparisons=3，swaps=2，trace_truncated=false |
+| validation | `valid=true`，`reason=null` |
+| SQLite 回查 | `GET /api/v1/experiments/{run_id}` 返回与 SQLite 行逐项一致 |
+| 证据文件 | `docs/d3-evidence/qwen-http-20261128T083735Z.json` |
+| 验收时间 | 2026-11-28T08:37:35Z |
+
+**口径限制**：本记录属于 D3 预览集成分支的历史验收，不能作为最新 main 或 `codex/d7-integration-preview` 的 Qwen 复验结果。D7 当前分支在无 `QWEN_API_KEY` 时 `/api/v1/experiments/parse` 仍返回 503 `MODEL_UNAVAILABLE`，评测侧对应 CFG/INV 共 9 题记为 BLOCKED，详见 `evaluation/results/raw/real-d7-20261130-v4/REPORT.md`。
