@@ -1,0 +1,10 @@
+{"timestamp": "2026-11-25T05:42:31.611180+00:00", "source": "qwen", "request_id": "be506fcc-b0c2-4e7d-b469-8881b1ed3fca", "model": "qwen-flash", "latency_ms": 3600.11, "error_code": null}
+{"timestamp": "2026-11-25T05:42:35.139701+00:00", "source": "qwen", "request_id": "3c741b3c-58f0-4dcb-9afb-b5b5db112909", "model": "qwen-flash", "latency_ms": 3521.02, "error_code": null}
+{"timestamp": "2026-11-25T05:42:37.476382+00:00", "source": "qwen", "request_id": "d76cf256-b87a-43f9-a33f-99c3483f1bc8", "model": "qwen-flash", "latency_ms": 2332.2, "error_code": null}
+{"timestamp": "2026-11-25T05:42:41.496956+00:00", "source": "qwen", "request_id": "5c0e75b9-39f4-411c-b844-df1feebeac58", "model": "qwen-flash", "latency_ms": 4013.96, "error_code": null}
+{"timestamp": "2026-11-25T05:42:43.834873+00:00", "source": "qwen", "request_id": "f61776b3-7907-4734-ada4-19511800fa55", "model": "qwen-flash", "latency_ms": 2333.01, "error_code": null}
+{"timestamp": "2026-11-25T05:42:46.747636+00:00", "source": "qwen", "request_id": "599c42e3-7b52-4049-94d1-f7693f4c7ebf", "model": "qwen-flash", "latency_ms": 2899.59, "error_code": null}
+{"timestamp": "2026-11-25T05:42:47.689559+00:00", "source": "qwen", "request_id": "fb2b7b77-ee82-4d31-a6c6-a022409f75c2", "model": "qwen-flash", "latency_ms": 930.82, "error_code": null}
+{"timestamp": "2026-11-25T05:42:48.360378+00:00", "source": "qwen", "request_id": "8acfd0d5-18f6-4209-8d64-b2dd51cb2d81", "model": "qwen-flash", "latency_ms": 665.36, "error_code": null}
+{"timestamp": "2026-11-25T05:42:49.005569+00:00", "source": "qwen", "request_id": "77154aa8-f117-4ce2-a8ac-a4c627ddefd0", "model": "qwen-flash", "latency_ms": 641.02, "error_code": null}
+{"timestamp": "2026-11-25T05:42:49.524055+00:00", "source": "qwen", "request_id": "431e50ae-2e6e-48fa-bb6a-3848718ed717", "model": "qwen-flash", "latency_ms": 514.6, "error_code": null}

@@ -1,0 +1,1388 @@
+{
+  "generated_at": "2026-11-30T02:58:40.265725+00:00",
+  "baseline": "aaa8cae227d63aa72da44a70f27991fe9dcfda5a",
+  "mode": "REAL QWEN via FastAPI HTTP",
+  "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+  "model": "qwen-flash",
+  "steps": [
+    {
+      "method": "GET",
+      "path": "/api/v1/health",
+      "request": null,
+      "request_headers": {},
+      "status_code": 200,
+      "x_request_id": "e66025f3-4403-443b-87e1-0c0817e1b1a8",
+      "response": {
+        "data": {
+          "status": "ok"
+        },
+        "error": null,
+        "request_id": "e66025f3-4403-443b-87e1-0c0817e1b1a8"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/experiments/parse",
+      "request": {
+        "text": "请用冒泡排序把3、1、2从小到大排序"
+      },
+      "request_headers": {},
+      "status_code": 200,
+      "x_request_id": "23f26ac9-7421-4a71-8ec6-a02f40439e49",
+      "response": {
+        "data": {
+          "config": {
+            "schema_version": "1.0",
+            "algorithm": "bubble_sort",
+            "mode": "experiment",
+            "input": {
+              "size": 3,
+              "distribution": "random",
+              "seed": 42,
+              "values": [
+                3,
+                1,
+                2
+              ]
+            },
+            "parameters": {},
+            "visualization": {
+              "enabled": true
+            },
+            "metrics": [
+              "comparisons",
+              "swaps",
+              "elapsed_ms"
+            ]
+          },
+          "source": "qwen",
+          "requires_confirmation": true,
+          "session_id": "09d30d42-30e9-45b2-9e50-fc739af139ad"
+        },
+        "error": null,
+        "request_id": "23f26ac9-7421-4a71-8ec6-a02f40439e49"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/experiments/run",
+      "request": {
+        "schema_version": "1.0",
+        "algorithm": "bubble_sort",
+        "mode": "experiment",
+        "input": {
+          "size": 3,
+          "distribution": "random",
+          "seed": 42,
+          "values": [
+            3,
+            1,
+            2
+          ]
+        },
+        "parameters": {},
+        "visualization": {
+          "enabled": true
+        },
+        "metrics": [
+          "comparisons",
+          "swaps",
+          "elapsed_ms"
+        ]
+      },
+      "request_headers": {
+        "X-Session-ID": "09d30d42-30e9-45b2-9e50-fc739af139ad"
+      },
+      "status_code": 200,
+      "x_request_id": "8e1a2281-7435-4693-9ed4-dd1d4c9e6edb",
+      "response": {
+        "data": {
+          "run_id": "3a35a6cc-0170-4a50-9f37-a0a26d767020",
+          "status": "completed",
+          "config": {
+            "schema_version": "1.0",
+            "algorithm": "bubble_sort",
+            "mode": "experiment",
+            "input": {
+              "size": 3,
+              "distribution": "random",
+              "seed": 42,
+              "values": [
+                3,
+                1,
+                2
+              ]
+            },
+            "parameters": {},
+            "visualization": {
+              "enabled": true
+            },
+            "metrics": [
+              "comparisons",
+              "swaps",
+              "elapsed_ms"
+            ]
+          },
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": [
+            1,
+            2,
+            3
+          ],
+          "metrics": {
+            "comparisons": 3.0,
+            "swaps": 2.0,
+            "elapsed_ms": 0.06319995736703277
+          },
+          "validation": {
+            "valid": true,
+            "reason": null
+          },
+          "trace": {
+            "event_count": 7,
+            "first": [
+              {
+                "step": 0,
+                "type": "initial",
+                "indices": [],
+                "array": [
+                  3,
+                  1,
+                  2
+                ],
+                "metadata": {}
+              },
+              {
+                "step": 1,
+                "type": "compare",
+                "indices": [
+                  0,
+                  1
+                ],
+                "array": [
+                  3,
+                  1,
+                  2
+                ],
+                "metadata": {}
+              }
+            ],
+            "last": [
+              {
+                "step": 5,
+                "type": "compare",
+                "indices": [
+                  0,
+                  1
+                ],
+                "array": [
+                  1,
+                  2,
+                  3
+                ],
+                "metadata": {}
+              },
+              {
+                "step": 6,
+                "type": "complete",
+                "indices": [],
+                "array": [
+                  1,
+                  2,
+                  3
+                ],
+                "metadata": {}
+              }
+            ]
+          },
+          "trace_truncated": false,
+          "created_at": "2026-11-30T02:58:44.304925Z"
+        },
+        "error": null,
+        "request_id": "8e1a2281-7435-4693-9ed4-dd1d4c9e6edb"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/experiments/3a35a6cc-0170-4a50-9f37-a0a26d767020",
+      "request": null,
+      "request_headers": {},
+      "status_code": 200,
+      "x_request_id": "e4fe6d6b-5a66-4e8d-a620-38d1bc598b3c",
+      "response": {
+        "data": {
+          "run_id": "3a35a6cc-0170-4a50-9f37-a0a26d767020",
+          "status": "completed",
+          "config": {
+            "schema_version": "1.0",
+            "algorithm": "bubble_sort",
+            "mode": "experiment",
+            "input": {
+              "size": 3,
+              "distribution": "random",
+              "seed": 42,
+              "values": [
+                3,
+                1,
+                2
+              ]
+            },
+            "parameters": {},
+            "visualization": {
+              "enabled": true
+            },
+            "metrics": [
+              "comparisons",
+              "swaps",
+              "elapsed_ms"
+            ]
+          },
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": [
+            1,
+            2,
+            3
+          ],
+          "metrics": {
+            "comparisons": 3.0,
+            "swaps": 2.0,
+            "elapsed_ms": 0.06319995736703277
+          },
+          "validation": {
+            "valid": true,
+            "reason": null
+          },
+          "trace": {
+            "event_count": 7,
+            "first": [
+              {
+                "step": 0,
+                "type": "initial",
+                "indices": [],
+                "array": [
+                  3,
+                  1,
+                  2
+                ],
+                "metadata": {}
+              },
+              {
+                "step": 1,
+                "type": "compare",
+                "indices": [
+                  0,
+                  1
+                ],
+                "array": [
+                  3,
+                  1,
+                  2
+                ],
+                "metadata": {}
+              }
+            ],
+            "last": [
+              {
+                "step": 5,
+                "type": "compare",
+                "indices": [
+                  0,
+                  1
+                ],
+                "array": [
+                  1,
+                  2,
+                  3
+                ],
+                "metadata": {}
+              },
+              {
+                "step": 6,
+                "type": "complete",
+                "indices": [],
+                "array": [
+                  1,
+                  2,
+                  3
+                ],
+                "metadata": {}
+              }
+            ]
+          },
+          "trace_truncated": false,
+          "created_at": "2026-11-30T02:58:44.304925Z"
+        },
+        "error": null,
+        "request_id": "e4fe6d6b-5a66-4e8d-a620-38d1bc598b3c"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/experiments/parse",
+      "request": {
+        "text": "请用冒泡排序把规模 20 的随机数组从小到大排序"
+      },
+      "request_headers": {},
+      "status_code": 200,
+      "x_request_id": "5bcb1957-3810-4aa7-83ef-c3feace31339",
+      "response": {
+        "data": {
+          "config": {
+            "schema_version": "1.0",
+            "algorithm": "bubble_sort",
+            "mode": "experiment",
+            "input": {
+              "size": 20,
+              "distribution": "random",
+              "seed": 42,
+              "values": null
+            },
+            "parameters": {},
+            "visualization": {
+              "enabled": true
+            },
+            "metrics": [
+              "comparisons",
+              "swaps",
+              "elapsed_ms"
+            ]
+          },
+          "source": "qwen",
+          "requires_confirmation": true,
+          "session_id": "e5b18fec-23b1-4273-bfbe-efdede6b80ba"
+        },
+        "error": null,
+        "request_id": "5bcb1957-3810-4aa7-83ef-c3feace31339"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/experiments/run",
+      "request": {
+        "schema_version": "1.0",
+        "algorithm": "bubble_sort",
+        "mode": "experiment",
+        "input": {
+          "size": 20,
+          "distribution": "random",
+          "seed": 42,
+          "values": null
+        },
+        "parameters": {},
+        "visualization": {
+          "enabled": true
+        },
+        "metrics": [
+          "comparisons",
+          "swaps",
+          "elapsed_ms"
+        ]
+      },
+      "request_headers": {
+        "X-Session-ID": "e5b18fec-23b1-4273-bfbe-efdede6b80ba"
+      },
+      "status_code": 200,
+      "x_request_id": "9e9e05e9-d8fc-45b7-bba7-886fc7e433fe",
+      "response": {
+        "data": {
+          "run_id": "4858c7f5-924f-47e7-ade1-78f906e65fba",
+          "status": "completed",
+          "config": {
+            "schema_version": "1.0",
+            "algorithm": "bubble_sort",
+            "mode": "experiment",
+            "input": {
+              "size": 20,
+              "distribution": "random",
+              "seed": 42,
+              "values": null
+            },
+            "parameters": {},
+            "visualization": {
+              "enabled": true
+            },
+            "metrics": [
+              "comparisons",
+              "swaps",
+              "elapsed_ms"
+            ]
+          },
+          "input": [
+            309,
+            -772,
+            -949,
+            518,
+            -437,
+            -499,
+            -543,
+            -715,
+            508,
+            -791,
+            385,
+            516,
+            827,
+            116,
+            -822,
+            209,
+            -136,
+            -935,
+            -939,
+            -809
+          ],
+          "output": [
+            -949,
+            -939,
+            -935,
+            -822,
+            -809,
+            -791,
+            -772,
+            -715,
+            -543,
+            -499,
+            -437,
+            -136,
+            116,
+            209,
+            309,
+            385,
+            508,
+            516,
+            518,
+            827
+          ],
+          "metrics": {
+            "comparisons": 189.0,
+            "swaps": 110.0,
+            "elapsed_ms": 2.175999979954213
+          },
+          "validation": {
+            "valid": true,
+            "reason": null
+          },
+          "trace": {
+            "event_count": 301,
+            "first": [
+              {
+                "step": 0,
+                "type": "initial",
+                "indices": [],
+                "array": [
+                  309,
+                  -772,
+                  -949,
+                  518,
+                  -437,
+                  -499,
+                  -543,
+                  -715,
+                  508,
+                  -791,
+                  385,
+                  516,
+                  827,
+                  116,
+                  -822,
+                  209,
+                  -136,
+                  -935,
+                  -939,
+                  -809
+                ],
+                "metadata": {}
+              },
+              {
+                "step": 1,
+                "type": "compare",
+                "indices": [
+                  0,
+                  1
+                ],
+                "array": [
+                  309,
+                  -772,
+                  -949,
+                  518,
+                  -437,
+                  -499,
+                  -543,
+                  -715,
+                  508,
+                  -791,
+                  385,
+                  516,
+                  827,
+                  116,
+                  -822,
+                  209,
+                  -136,
+                  -935,
+                  -939,
+                  -809
+                ],
+                "metadata": {}
+              }
+            ],
+            "last": [
+              {
+                "step": 299,
+                "type": "compare",
+                "indices": [
+                  1,
+                  2
+                ],
+                "array": [
+                  -949,
+                  -939,
+                  -935,
+                  -822,
+                  -809,
+                  -791,
+                  -772,
+                  -715,
+                  -543,
+                  -499,
+                  -437,
+                  -136,
+                  116,
+                  209,
+                  309,
+                  385,
+                  508,
+                  516,
+                  518,
+                  827
+                ],
+                "metadata": {}
+              },
+              {
+                "step": 300,
+                "type": "complete",
+                "indices": [],
+                "array": [
+                  -949,
+                  -939,
+                  -935,
+                  -822,
+                  -809,
+                  -791,
+                  -772,
+                  -715,
+                  -543,
+                  -499,
+                  -437,
+                  -136,
+                  116,
+                  209,
+                  309,
+                  385,
+                  508,
+                  516,
+                  518,
+                  827
+                ],
+                "metadata": {}
+              }
+            ]
+          },
+          "trace_truncated": false,
+          "created_at": "2026-11-30T02:58:47.889459Z"
+        },
+        "error": null,
+        "request_id": "9e9e05e9-d8fc-45b7-bba7-886fc7e433fe"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/conversations/e5b18fec-23b1-4273-bfbe-efdede6b80ba",
+      "request": null,
+      "request_headers": {},
+      "status_code": 200,
+      "x_request_id": "cbaa0127-e01f-4825-b1f2-1d4d90a1799c",
+      "response": {
+        "data": {
+          "session_id": "e5b18fec-23b1-4273-bfbe-efdede6b80ba",
+          "current_algorithm": "bubble_sort",
+          "last_config": {
+            "schema_version": "1.0",
+            "algorithm": "bubble_sort",
+            "mode": "experiment",
+            "input": {
+              "size": 20,
+              "distribution": "random",
+              "seed": 42,
+              "values": null
+            },
+            "parameters": {},
+            "visualization": {
+              "enabled": true
+            },
+            "metrics": [
+              "comparisons",
+              "swaps",
+              "elapsed_ms"
+            ]
+          },
+          "last_run_id": "4858c7f5-924f-47e7-ade1-78f906e65fba",
+          "summary": "",
+          "modified_fields": []
+        },
+        "error": null,
+        "request_id": "cbaa0127-e01f-4825-b1f2-1d4d90a1799c"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/experiments/parse",
+      "request": {
+        "text": "请用冒泡排序把规模 30 的随机数组从小到大排序",
+        "session_id": "e5b18fec-23b1-4273-bfbe-efdede6b80ba",
+        "confirmed_changes": {
+          "input.size": 30
+        }
+      },
+      "request_headers": {},
+      "status_code": 200,
+      "x_request_id": "2908a897-9315-4a1a-91a5-fc5b498ada21",
+      "response": {
+        "data": {
+          "config": {
+            "schema_version": "1.0",
+            "algorithm": "bubble_sort",
+            "mode": "experiment",
+            "input": {
+              "size": 30,
+              "distribution": "random",
+              "seed": 42,
+              "values": null
+            },
+            "parameters": {},
+            "visualization": {
+              "enabled": true
+            },
+            "metrics": [
+              "comparisons",
+              "swaps",
+              "elapsed_ms"
+            ]
+          },
+          "source": "qwen",
+          "requires_confirmation": true,
+          "session_id": "e5b18fec-23b1-4273-bfbe-efdede6b80ba"
+        },
+        "error": null,
+        "request_id": "2908a897-9315-4a1a-91a5-fc5b498ada21"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/conversations/e5b18fec-23b1-4273-bfbe-efdede6b80ba",
+      "request": null,
+      "request_headers": {},
+      "status_code": 200,
+      "x_request_id": "55652c2b-ea81-40bc-a1be-2c70cb440887",
+      "response": {
+        "data": {
+          "session_id": "e5b18fec-23b1-4273-bfbe-efdede6b80ba",
+          "current_algorithm": "bubble_sort",
+          "last_config": {
+            "schema_version": "1.0",
+            "algorithm": "bubble_sort",
+            "mode": "experiment",
+            "input": {
+              "size": 30,
+              "distribution": "random",
+              "seed": 42,
+              "values": null
+            },
+            "parameters": {},
+            "visualization": {
+              "enabled": true
+            },
+            "metrics": [
+              "comparisons",
+              "swaps",
+              "elapsed_ms"
+            ]
+          },
+          "last_run_id": "4858c7f5-924f-47e7-ade1-78f906e65fba",
+          "summary": "",
+          "modified_fields": [
+            "input.size"
+          ]
+        },
+        "error": null,
+        "request_id": "55652c2b-ea81-40bc-a1be-2c70cb440887"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/experiments/run",
+      "request": {
+        "schema_version": "1.0",
+        "algorithm": "bubble_sort",
+        "mode": "experiment",
+        "input": {
+          "size": 30,
+          "distribution": "random",
+          "seed": 42,
+          "values": null
+        },
+        "parameters": {},
+        "visualization": {
+          "enabled": true
+        },
+        "metrics": [
+          "comparisons",
+          "swaps",
+          "elapsed_ms"
+        ]
+      },
+      "request_headers": {
+        "X-Session-ID": "e5b18fec-23b1-4273-bfbe-efdede6b80ba"
+      },
+      "status_code": 200,
+      "x_request_id": "7ef49bdf-a05d-4e8a-b643-be6ebf339eee",
+      "response": {
+        "data": {
+          "run_id": "286ee25d-1dfa-457f-948b-1de6fa19d801",
+          "status": "completed",
+          "config": {
+            "schema_version": "1.0",
+            "algorithm": "bubble_sort",
+            "mode": "experiment",
+            "input": {
+              "size": 30,
+              "distribution": "random",
+              "seed": 42,
+              "values": null
+            },
+            "parameters": {},
+            "visualization": {
+              "enabled": true
+            },
+            "metrics": [
+              "comparisons",
+              "swaps",
+              "elapsed_ms"
+            ]
+          },
+          "input": [
+            309,
+            -772,
+            -949,
+            518,
+            -437,
+            -499,
+            -543,
+            -715,
+            508,
+            -791,
+            385,
+            516,
+            827,
+            116,
+            -822,
+            209,
+            -136,
+            -935,
+            -939,
+            -809,
+            -553,
+            -524,
+            34,
+            232,
+            -946,
+            149,
+            -593,
+            466,
+            330,
+            436
+          ],
+          "output": [
+            -949,
+            -946,
+            -939,
+            -935,
+            -822,
+            -809,
+            -791,
+            -772,
+            -715,
+            -593,
+            -553,
+            -543,
+            -524,
+            -499,
+            -437,
+            -136,
+            34,
+            116,
+            149,
+            209,
+            232,
+            309,
+            330,
+            385,
+            436,
+            466,
+            508,
+            516,
+            518,
+            827
+          ],
+          "metrics": {
+            "comparisons": 420.0,
+            "swaps": 210.0,
+            "elapsed_ms": 2.7295000036247075
+          },
+          "validation": {
+            "valid": true,
+            "reason": null
+          },
+          "trace": {
+            "event_count": 632,
+            "first": [
+              {
+                "step": 0,
+                "type": "initial",
+                "indices": [],
+                "array": [
+                  309,
+                  -772,
+                  -949,
+                  518,
+                  -437,
+                  -499,
+                  -543,
+                  -715,
+                  508,
+                  -791,
+                  385,
+                  516,
+                  827,
+                  116,
+                  -822,
+                  209,
+                  -136,
+                  -935,
+                  -939,
+                  -809,
+                  -553,
+                  -524,
+                  34,
+                  232,
+                  -946,
+                  149,
+                  -593,
+                  466,
+                  330,
+                  436
+                ],
+                "metadata": {}
+              },
+              {
+                "step": 1,
+                "type": "compare",
+                "indices": [
+                  0,
+                  1
+                ],
+                "array": [
+                  309,
+                  -772,
+                  -949,
+                  518,
+                  -437,
+                  -499,
+                  -543,
+                  -715,
+                  508,
+                  -791,
+                  385,
+                  516,
+                  827,
+                  116,
+                  -822,
+                  209,
+                  -136,
+                  -935,
+                  -939,
+                  -809,
+                  -553,
+                  -524,
+                  34,
+                  232,
+                  -946,
+                  149,
+                  -593,
+                  466,
+                  330,
+                  436
+                ],
+                "metadata": {}
+              }
+            ],
+            "last": [
+              {
+                "step": 630,
+                "type": "compare",
+                "indices": [
+                  5,
+                  6
+                ],
+                "array": [
+                  -949,
+                  -946,
+                  -939,
+                  -935,
+                  -822,
+                  -809,
+                  -791,
+                  -772,
+                  -715,
+                  -593,
+                  -553,
+                  -543,
+                  -524,
+                  -499,
+                  -437,
+                  -136,
+                  34,
+                  116,
+                  149,
+                  209,
+                  232,
+                  309,
+                  330,
+                  385,
+                  436,
+                  466,
+                  508,
+                  516,
+                  518,
+                  827
+                ],
+                "metadata": {}
+              },
+              {
+                "step": 631,
+                "type": "complete",
+                "indices": [],
+                "array": [
+                  -949,
+                  -946,
+                  -939,
+                  -935,
+                  -822,
+                  -809,
+                  -791,
+                  -772,
+                  -715,
+                  -593,
+                  -553,
+                  -543,
+                  -524,
+                  -499,
+                  -437,
+                  -136,
+                  34,
+                  116,
+                  149,
+                  209,
+                  232,
+                  309,
+                  330,
+                  385,
+                  436,
+                  466,
+                  508,
+                  516,
+                  518,
+                  827
+                ],
+                "metadata": {}
+              }
+            ]
+          },
+          "trace_truncated": false,
+          "created_at": "2026-11-30T02:58:51.988282Z"
+        },
+        "error": null,
+        "request_id": "7ef49bdf-a05d-4e8a-b643-be6ebf339eee"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/conversations/e5b18fec-23b1-4273-bfbe-efdede6b80ba",
+      "request": null,
+      "request_headers": {},
+      "status_code": 200,
+      "x_request_id": "37b53722-95c4-4f2d-9d28-be8e53c63407",
+      "response": {
+        "data": {
+          "session_id": "e5b18fec-23b1-4273-bfbe-efdede6b80ba",
+          "current_algorithm": "bubble_sort",
+          "last_config": {
+            "schema_version": "1.0",
+            "algorithm": "bubble_sort",
+            "mode": "experiment",
+            "input": {
+              "size": 30,
+              "distribution": "random",
+              "seed": 42,
+              "values": null
+            },
+            "parameters": {},
+            "visualization": {
+              "enabled": true
+            },
+            "metrics": [
+              "comparisons",
+              "swaps",
+              "elapsed_ms"
+            ]
+          },
+          "last_run_id": "286ee25d-1dfa-457f-948b-1de6fa19d801",
+          "summary": "",
+          "modified_fields": [
+            "input.size"
+          ]
+        },
+        "error": null,
+        "request_id": "37b53722-95c4-4f2d-9d28-be8e53c63407"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/experiments/4858c7f5-924f-47e7-ade1-78f906e65fba",
+      "request": null,
+      "request_headers": {},
+      "status_code": 200,
+      "x_request_id": "9fcc028c-ef98-4fd7-9392-25881737e5cc",
+      "response": {
+        "data": {
+          "run_id": "4858c7f5-924f-47e7-ade1-78f906e65fba",
+          "status": "completed",
+          "config": {
+            "schema_version": "1.0",
+            "algorithm": "bubble_sort",
+            "mode": "experiment",
+            "input": {
+              "size": 20,
+              "distribution": "random",
+              "seed": 42,
+              "values": null
+            },
+            "parameters": {},
+            "visualization": {
+              "enabled": true
+            },
+            "metrics": [
+              "comparisons",
+              "swaps",
+              "elapsed_ms"
+            ]
+          },
+          "input": [
+            309,
+            -772,
+            -949,
+            518,
+            -437,
+            -499,
+            -543,
+            -715,
+            508,
+            -791,
+            385,
+            516,
+            827,
+            116,
+            -822,
+            209,
+            -136,
+            -935,
+            -939,
+            -809
+          ],
+          "output": [
+            -949,
+            -939,
+            -935,
+            -822,
+            -809,
+            -791,
+            -772,
+            -715,
+            -543,
+            -499,
+            -437,
+            -136,
+            116,
+            209,
+            309,
+            385,
+            508,
+            516,
+            518,
+            827
+          ],
+          "metrics": {
+            "comparisons": 189.0,
+            "swaps": 110.0,
+            "elapsed_ms": 2.175999979954213
+          },
+          "validation": {
+            "valid": true,
+            "reason": null
+          },
+          "trace": {
+            "event_count": 301,
+            "first": [
+              {
+                "step": 0,
+                "type": "initial",
+                "indices": [],
+                "array": [
+                  309,
+                  -772,
+                  -949,
+                  518,
+                  -437,
+                  -499,
+                  -543,
+                  -715,
+                  508,
+                  -791,
+                  385,
+                  516,
+                  827,
+                  116,
+                  -822,
+                  209,
+                  -136,
+                  -935,
+                  -939,
+                  -809
+                ],
+                "metadata": {}
+              },
+              {
+                "step": 1,
+                "type": "compare",
+                "indices": [
+                  0,
+                  1
+                ],
+                "array": [
+                  309,
+                  -772,
+                  -949,
+                  518,
+                  -437,
+                  -499,
+                  -543,
+                  -715,
+                  508,
+                  -791,
+                  385,
+                  516,
+                  827,
+                  116,
+                  -822,
+                  209,
+                  -136,
+                  -935,
+                  -939,
+                  -809
+                ],
+                "metadata": {}
+              }
+            ],
+            "last": [
+              {
+                "step": 299,
+                "type": "compare",
+                "indices": [
+                  1,
+                  2
+                ],
+                "array": [
+                  -949,
+                  -939,
+                  -935,
+                  -822,
+                  -809,
+                  -791,
+                  -772,
+                  -715,
+                  -543,
+                  -499,
+                  -437,
+                  -136,
+                  116,
+                  209,
+                  309,
+                  385,
+                  508,
+                  516,
+                  518,
+                  827
+                ],
+                "metadata": {}
+              },
+              {
+                "step": 300,
+                "type": "complete",
+                "indices": [],
+                "array": [
+                  -949,
+                  -939,
+                  -935,
+                  -822,
+                  -809,
+                  -791,
+                  -772,
+                  -715,
+                  -543,
+                  -499,
+                  -437,
+                  -136,
+                  116,
+                  209,
+                  309,
+                  385,
+                  508,
+                  516,
+                  518,
+                  827
+                ],
+                "metadata": {}
+              }
+            ]
+          },
+          "trace_truncated": false,
+          "created_at": "2026-11-30T02:58:47.889459Z"
+        },
+        "error": null,
+        "request_id": "9fcc028c-ef98-4fd7-9392-25881737e5cc"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "health 200",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "D3 parse 200",
+      "passed": true,
+      "detail": "200"
+    },
+    {
+      "name": "D3 source=qwen",
+      "passed": true,
+      "detail": "qwen"
+    },
+    {
+      "name": "D3 values=[3,1,2]",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "D3 session_id 回填",
+      "passed": true,
+      "detail": "09d30d42-30e9-45b2-9e50-fc739af139ad"
+    },
+    {
+      "name": "D3 run 200",
+      "passed": true,
+      "detail": "200"
+    },
+    {
+      "name": "D3 output=[1,2,3]",
+      "passed": true,
+      "detail": "[1, 2, 3]"
+    },
+    {
+      "name": "D3 run_id 存在",
+      "passed": true,
+      "detail": "3a35a6cc-0170-4a50-9f37-a0a26d767020"
+    },
+    {
+      "name": "D3 run_id 可追溯",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "D7 首轮 parse 200",
+      "passed": true,
+      "detail": "200"
+    },
+    {
+      "name": "D7 首轮 session_id",
+      "passed": true,
+      "detail": "e5b18fec-23b1-4273-bfbe-efdede6b80ba"
+    },
+    {
+      "name": "D7 首轮 size=20",
+      "passed": true,
+      "detail": "20"
+    },
+    {
+      "name": "D7 run_1 200",
+      "passed": true,
+      "detail": "4858c7f5-924f-47e7-ade1-78f906e65fba"
+    },
+    {
+      "name": "D7 追问 parse 200",
+      "passed": true,
+      "detail": "200"
+    },
+    {
+      "name": "D7 追问只改 size",
+      "passed": true,
+      "detail": "size 20 -> 30"
+    },
+    {
+      "name": "D7 distribution 未变",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "D7 modified_fields 仅 input.size",
+      "passed": true,
+      "detail": "['input.size']"
+    },
+    {
+      "name": "D7 run_2 200",
+      "passed": true,
+      "detail": "286ee25d-1dfa-457f-948b-1de6fa19d801"
+    },
+    {
+      "name": "D7 last_run_id=run_2",
+      "passed": true,
+      "detail": "286ee25d-1dfa-457f-948b-1de6fa19d801 vs 286ee25d-1dfa-457f-948b-1de6fa19d801"
+    },
+    {
+      "name": "D7 旧 run_id 仍可追溯",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "summary": {
+    "passed": 20,
+    "total": 20,
+    "all_passed": true
+  }
+}
