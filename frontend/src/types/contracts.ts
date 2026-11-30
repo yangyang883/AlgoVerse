@@ -2,7 +2,7 @@
 export type ExperimentInput = { size?: number; distribution?: "random" | "sorted" | "reversed"; seed?: number; values?: (number)[] | null };
 export type ValidationResult = { valid: boolean; reason?: string | null };
 export type Visualization = { enabled?: boolean };
-export type ExperimentConfig = { schema_version?: "1.0"; algorithm?: "bubble_sort"; mode?: "experiment"; input?: ExperimentInput; parameters?: Record<string, unknown>; visualization?: Visualization; metrics?: ("comparisons" | "swaps" | "elapsed_ms")[] };
+export type ExperimentConfig = { schema_version?: "1.0"; algorithm?: "bubble_sort" | "insertion_sort" | "quick_sort" | "merge_sort"; mode?: "experiment"; input?: ExperimentInput; parameters?: Record<string, unknown>; visualization?: Visualization; metrics?: ("comparisons" | "swaps" | "elapsed_ms")[] };
 export type ExperimentResult = { run_id: string; status: "completed" | "failed"; config: ExperimentConfig; input: (number)[]; output: (number)[]; metrics: Record<string, number>; validation: ValidationResult; trace: (TraceEvent)[]; trace_truncated: boolean; created_at: string };
 export type TraceEvent = { step: number; type: "initial" | "compare" | "swap" | "write" | "pivot" | "complete"; indices?: (number)[]; array?: (number)[] | null; metadata?: Record<string, unknown> };
 export type AlgorithmCapability = { name: string; level: "L1" | "L2" | "L3" | "L4"; executable: boolean; visualizable: boolean; max_input_size: number };
@@ -16,4 +16,6 @@ export type ExperimentHypothesis = { hypothesis_id: string; hypothesis_type: "di
 export type ExperimentPlanRequest = { hypothesis: ExperimentHypothesis; experiment_type: "distribution_effect" | "same_input_comparison"; configurations: (ExperimentConfig)[]; repetitions?: number };
 export type EvidencePlan = { hypothesis: ExperimentHypothesis; experiment_type: "distribution_effect" | "same_input_comparison"; configurations: (ExperimentConfig)[]; repetitions?: number; plan_id: string; status?: "validated" | "running" | "completed" | "failed"; created_at: string };
 export type EvidenceReport = { evidence_id: string; plan_id: string; run_ids: (string)[]; input_fingerprints: (string)[]; observed_metrics: (Record<string, number>)[]; validation_results: (ValidationResult)[]; comparison_validity: boolean; comparison_status?: "comparable" | "partially_comparable" | "not_comparable"; comparison_reasons?: (string)[]; comparable_metrics?: (string)[]; errors?: (Record<string, unknown>)[]; retryable?: boolean; reproducibility_metadata: Record<string, unknown>; conclusion: string; limitations: (string)[]; created_at: string };
+export type ChatRequest = { message: string; session_id?: string | null };
+export type ChatResult = { session_id: string; answer: string; sources?: (string)[]; state: ConversationState };
 export type APIResponse<T> = { data: T | null; error: APIError | null; request_id: string };

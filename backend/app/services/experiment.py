@@ -1,11 +1,15 @@
 import random
-import time
 from datetime import datetime, timezone
 from uuid import uuid4
 
 from app.engine.registry import CAPABILITIES
-from app.engine.sorting.bubble import bubble_sort
-from app.schemas.models import ExperimentConfig, ExperimentResult, ValidationResult
+from app.engine.sorting import (
+    run_bubble_sort,
+    run_insertion_sort,
+    run_merge_sort,
+    run_quick_sort,
+)
+from app.schemas.models import ExperimentConfig, ExperimentResult, TraceEvent, ValidationResult
 
 
 def run_experiment(config: ExperimentConfig) -> ExperimentResult:
@@ -21,16 +25,29 @@ def run_experiment(config: ExperimentConfig) -> ExperimentResult:
     else:
         rng = random.Random(source.seed)
         values = [rng.randint(-1000, 1000) for _ in range(source.size)]
-    start = time.perf_counter()
-    output, comparisons, swaps, trace, truncated = bubble_sort(
-        values, trace_limit=5000 if config.visualization.enabled else 0
-    )
-    elapsed_ms = (time.perf_counter() - start) * 1000
+    runners = {
+        "bubble_sort": run_bubble_sort,
+        "insertion_sort": run_insertion_sort,
+        "quick_sort": run_quick_sort,
+        "merge_sort": run_merge_sort,
+    }
+    options = {"trace_enabled": config.visualization.enabled}
+    if config.algorithm == "quick_sort":
+        options.update(
+            pivot_strategy=config.parameters.get("pivot_strategy", "first"),
+            seed=config.parameters.get("seed", source.seed),
+        )
+    execution = runners[config.algorithm](values, **options)
+    output = execution.output
+    trace = [TraceEvent.model_validate(event) for event in execution.trace]
     valid = output == sorted(values)
     return ExperimentResult(
         run_id=str(uuid4()), status="completed" if valid else "failed", config=config,
         input=values, output=output,
-        metrics={"comparisons": comparisons, "swaps": swaps, "elapsed_ms": elapsed_ms},
+        metrics={"comparisons": execution.comparisons, "swaps": execution.swaps,
+                 "writes": execution.writes, "max_recursion_depth": execution.max_recursion_depth,
+                 "elapsed_ms": execution.elapsed_ms},
         validation=ValidationResult(valid=valid, reason=None if valid else "output is not sorted"),
-        trace=trace, trace_truncated=truncated, created_at=datetime.now(timezone.utc),
+        trace=trace, trace_truncated=execution.trace_truncated,
+        created_at=datetime.now(timezone.utc),
     )

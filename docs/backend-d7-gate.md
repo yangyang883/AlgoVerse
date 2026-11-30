@@ -1,5 +1,7 @@
 # 组员 3 D7 联调闸门记录（2026-11-23）
 
+> 本文是历史检查记录。2026-11-29 的最新隔离集成结果见 `docs/d7-integration-20261129.md`。
+
 ## 仓库与依赖
 
 分支 `组员3`，本次检查起点 `a1b654c`。其他成员已有未提交文档和 ZIP 均保留。仓库 `backend/app` 没有 Qwen Provider 或 RAG 模块；`engine/sorting` 只有 `bubble.py`。`GET /api/v1/algorithms` 实测仅 `bubble_sort` 可执行，其余三种排序为 `executable=false`。前端 `App.vue` 只调用 health 与手工冒泡 run；聊天、来源引用、会话修订和 SVG 播放尚无页面流程。

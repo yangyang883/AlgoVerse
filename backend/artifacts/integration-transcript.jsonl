@@ -1,0 +1,2 @@
+{"timestamp": "2026-11-26T06:46:20.119194+00:00", "source": "qwen", "request_id": "c74a1827-6e36-4406-bbcc-d51d99b6763e", "model": "qwen-flash", "latency_ms": 2773.3, "error_code": null}
+{"timestamp": "2026-11-26T06:55:59.850963+00:00", "source": "qwen", "request_id": "787d70cd-6543-4c09-ad59-5b92700cb05d", "model": "qwen-flash", "latency_ms": 3737.24, "error_code": null}

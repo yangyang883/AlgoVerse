@@ -1,0 +1,30 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "session_id": {
+      "title": "Session Id",
+      "type": "string"
+    },
+    "answer": {
+      "title": "Answer",
+      "type": "string"
+    },
+    "sources": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Sources",
+      "type": "array"
+    },
+    "state": {
+      "$ref": "#/$defs/ConversationState"
+    }
+  },
+  "required": [
+    "session_id",
+    "answer",
+    "state"
+  ],
+  "title": "ChatResult",
+  "type": "object"
+}

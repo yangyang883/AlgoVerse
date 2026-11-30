@@ -31,7 +31,7 @@ def test_missing_and_invalid(client):
     missing = client.get("/api/v1/experiments/missing")
     assert missing.status_code == 404
     assert missing.json()["error"]["code"] == "NOT_FOUND"
-    invalid = client.post("/api/v1/experiments/run", json={"algorithm": "quick_sort"})
+    invalid = client.post("/api/v1/experiments/run", json={"algorithm": "heap_sort"})
     assert invalid.status_code == 422
     assert invalid.json()["error"]["code"] == "VALIDATION_ERROR"
     assert invalid.json()["request_id"] == invalid.headers["X-Request-ID"]

@@ -3,10 +3,11 @@ from __future__ import annotations
 
 import hashlib
 import json
-from datetime import datetime, timezone
+import os
+from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 
-from sqlalchemy import JSON, Column, DateTime, String
+from sqlalchemy import JSON, Column, DateTime, String, update
 from sqlalchemy.orm import Session
 
 from app.db.experiments import Base, ExperimentRecord, database_engine, save_result
@@ -63,15 +64,44 @@ def create_plan(body: ExperimentPlanRequest) -> EvidencePlan:
 
 
 def load_plan(plan_id: str):
-    with _session() as session:
+    with _session() as session, session.begin():
         row = session.get(PlanRecord, plan_id)
-        return EvidencePlan.model_validate(row.payload) if row else None
+        if row is None:
+            return None
+        plan = EvidencePlan.model_validate(row.payload)
+        if plan.status == "running":
+            claimed_at = row.created_at.replace(tzinfo=timezone.utc)
+            ttl = int(os.getenv("ALGOVERSE_EVIDENCE_CLAIM_TTL_SECONDS", "600"))
+            if datetime.now(timezone.utc) - claimed_at > timedelta(seconds=ttl):
+                plan = plan.model_copy(update={"status": "failed"})
+                row.payload = plan.model_dump(mode="json")
+        return plan
 
 
 def load_report(evidence_id: str):
     with _session() as session:
         row = session.get(ReportRecord, evidence_id)
-        return EvidenceReport.model_validate(row.payload) if row else None
+        if row is None:
+            return None
+        report = EvidenceReport.model_validate(row.payload)
+        records = [session.get(ExperimentRecord, run_id) for run_id in report.run_ids]
+        if (len(records) != len(report.observed_metrics)
+                or len(records) != len(report.input_fingerprints)
+                or len(records) != len(report.validation_results)
+                or any(record is None or record.metrics != metrics
+                       or record.validation != validation.model_dump(mode="json")
+                       or record.output_data != sorted(record.input_data)
+                       or hashlib.sha256(json.dumps(record.input_data).encode()).hexdigest() != fingerprint
+                       for record, metrics, validation, fingerprint in zip(
+                           records, report.observed_metrics, report.validation_results,
+                           report.input_fingerprints
+                       ))):
+            return report.model_copy(update={
+                "comparison_validity": False, "comparison_status": "not_comparable",
+                "comparison_reasons": sorted(set(report.comparison_reasons + ["历史证据已变化或缺失"])),
+                "comparable_metrics": [], "conclusion": "历史证据已变化或缺失，原结论失效。",
+            })
+        return report
 
 
 def _compare(plan, rows, runs, errors):
@@ -129,6 +159,8 @@ def _compare(plan, rows, runs, errors):
 
 
 def execute_plan(plan_id: str) -> EvidenceReport | None:
+    # Expired claims are marked failed before the new claim transaction starts.
+    load_plan(plan_id)
     with _session() as session, session.begin():
         row = session.get(PlanRecord, plan_id)
         if row is None:
@@ -136,20 +168,28 @@ def execute_plan(plan_id: str) -> EvidenceReport | None:
         plan = EvidencePlan.model_validate(row.payload)
         if plan.status != "validated":
             raise ValueError("plan has already run; retry requires a new plan")
-        row.payload = plan.model_copy(update={"status": "running"}).model_dump(mode="json")
+        claimed = session.execute(
+            update(PlanRecord)
+            .where(PlanRecord.plan_id == plan_id,
+                   PlanRecord.payload["status"].as_string() == "validated")
+            .values(payload=plan.model_copy(update={"status": "running"}).model_dump(mode="json"),
+                    created_at=datetime.now(timezone.utc))
+        )
+        if claimed.rowcount != 1:
+            raise ValueError("plan has already run; retry requires a new plan")
     runs = []
     errors = []
     for config in plan.configurations:
         for _ in range(plan.repetitions):
             try:
                 result = run_experiment(config)
-                save_result(result)
                 runs.append(result)
+                save_result(result)
                 if result.status != "completed":
                     errors.append({"kind": "execution_failed", "message": result.validation.reason or "algorithm failed"})
                     break
             except Exception as exc:  # noqa: BLE001 - persist partial evidence and failed plan
-                errors.append({"kind": "execution_or_storage_failed", "message": f"{type(exc).__name__}: {exc}"})
+                errors.append({"kind": "execution_or_storage_failed", "message": type(exc).__name__})
                 break
         if errors:
             break
@@ -160,27 +200,53 @@ def execute_plan(plan_id: str) -> EvidenceReport | None:
             metadata = [{"algorithm_version": row.algorithm_version, "execution_environment": row.execution_environment,
                          "seed": row.seed} for row in rows if row]
     except Exception as exc:  # noqa: BLE001 - report an evidence lookup failure
-        errors.append({"kind": "evidence_query_failed", "message": f"{type(exc).__name__}: {exc}"})
+        errors.append({"kind": "evidence_query_failed", "message": type(exc).__name__})
         rows, metadata, comparable = [], [], []
         status, reasons = "not_comparable", ["证据查询失败"]
     complete = not errors and len(rows) == len(plan.configurations) * plan.repetitions and all(rows)
-    valid = complete and all(row.status == "completed" and row.validation.get("valid") for row in rows)
+    verified = complete and all(
+        row.status == "completed" and row.validation.get("valid")
+        and row.output_data == sorted(row.input_data)
+        and row.experiment_config == plan.configurations[index // plan.repetitions].model_dump(mode="json")
+        and row.seed == plan.configurations[index // plan.repetitions].input.seed
+        and not row.trace_truncated
+        and all(metric in row.metrics for metric in plan.configurations[index // plan.repetitions].metrics)
+        and row.input_data == runs[index].input
+        and row.output_data == runs[index].output
+        and row.metrics == runs[index].metrics
+        and row.validation == runs[index].validation.model_dump(mode="json")
+        for index, row in enumerate(rows)
+    )
+    if not verified:
+        status, comparable = "not_comparable", []
+        reasons = sorted(set(reasons + ["持久化记录与执行结果或配置不一致"]))
+    valid = verified and (plan.experiment_type != "same_input_comparison" or status == "comparable")
     limitations = reasons + ["当前输入和实现下的观测不构成普遍规律或渐近复杂度证明。"]
     conclusion = ("证据不足，无法形成确定性结论。" if not valid else
                   "当前输入和实现下的观测已记录；仅可比较指标可用于对照。")
     report = EvidenceReport(
         evidence_id=str(uuid4()), plan_id=plan_id, run_ids=[r.run_id for r in runs],
-        input_fingerprints=[hashlib.sha256(json.dumps(r.input).encode()).hexdigest() for r in runs],
-        observed_metrics=[r.metrics for r in runs], validation_results=[r.validation for r in runs],
-        comparison_validity=status == "comparable", comparison_status=status,
+        input_fingerprints=[hashlib.sha256(json.dumps(row.input_data).encode()).hexdigest()
+                            if row else "" for row in rows],
+        observed_metrics=[row.metrics if row else {} for row in rows],
+        validation_results=[row.validation if row else {"valid": False, "reason": "record missing"}
+                            for row in rows],
+        comparison_validity=valid and status == "comparable", comparison_status=status,
         comparison_reasons=reasons, comparable_metrics=comparable,
         errors=errors, retryable=bool(errors),
-        reproducibility_metadata={"runs": metadata, "metric_definition": "bubble_sort:v1 comparisons/swaps; time.perf_counter elapsed_ms"},
+        reproducibility_metadata={"runs": metadata, "metric_definition": "persisted per-run metric definitions"},
         conclusion=conclusion, limitations=limitations, created_at=datetime.now(timezone.utc),
     )
-    with _session() as session, session.begin():
-        row = session.get(PlanRecord, plan_id)
-        row.payload = plan.model_copy(update={"status": "completed" if valid else "failed"}).model_dump(mode="json")
-        session.add(ReportRecord(evidence_id=report.evidence_id, plan_id=plan_id,
-                                 payload=report.model_dump(mode="json"), created_at=report.created_at))
+    try:
+        with _session() as session, session.begin():
+            row = session.get(PlanRecord, plan_id)
+            row.payload = plan.model_copy(update={"status": "completed" if valid else "failed"}).model_dump(mode="json")
+            session.add(ReportRecord(evidence_id=report.evidence_id, plan_id=plan_id,
+                                     payload=report.model_dump(mode="json"), created_at=report.created_at))
+    except Exception:
+        with _session() as session, session.begin():
+            session.execute(update(PlanRecord).where(PlanRecord.plan_id == plan_id).values(
+                payload=plan.model_copy(update={"status": "failed"}).model_dump(mode="json")
+            ))
+        raise
     return report

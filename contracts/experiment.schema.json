@@ -8,8 +8,13 @@
       "type": "string"
     },
     "algorithm": {
-      "const": "bubble_sort",
       "default": "bubble_sort",
+      "enum": [
+        "bubble_sort",
+        "insertion_sort",
+        "quick_sort",
+        "merge_sort"
+      ],
       "title": "Algorithm",
       "type": "string"
     },

@@ -28,7 +28,7 @@ def test_run_real_sort():
 
 def test_reject_unsupported_algorithm():
     with pytest.raises(ValidationError):
-        ExperimentConfig.model_validate({"algorithm": "quick_sort"})
+        ExperimentConfig.model_validate({"algorithm": "heap_sort"})
 
 
 def test_reject_large_animation():
