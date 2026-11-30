@@ -32,7 +32,7 @@ from fastapi import HTTPException
 from pydantic import ValidationError
 from pydantic_core import PydanticCustomError
 
-from app.ai import errors
+from app.ai import errors, policy
 from app.ai.planner import ParseOutcome, parse
 from app.ai.provider import (
     QwenProvider,
@@ -99,7 +99,7 @@ def make_parse_provider(
     source: str = "qwen",
     call_model: ModelFn | None = None,
     transcript_path: str | None = None,
-    max_repair: int = 1,
+    max_repair: int = policy.MAX_SCHEMA_REPAIRS,
 ) -> Callable[[Any], dict[str, Any]]:
     """生成可注入 ``app.state.parse_provider`` 的 callable。
 
