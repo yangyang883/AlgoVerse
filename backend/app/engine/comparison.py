@@ -13,6 +13,7 @@ from typing import Any
 
 from app.engine.config import ConfigValidationError, parse_experiment_config
 from app.engine.dataset import generate_dataset
+from app.engine.tracing import DEFAULT_TRACE_LIMIT
 
 
 def _build_comparison_row(run: dict[str, Any]) -> dict[str, Any]:
@@ -23,8 +24,11 @@ def _build_comparison_row(run: dict[str, Any]) -> dict[str, Any]:
         "run_id": run["run_id"],
         "algorithm": cfg["algorithm"],
         "parameters": deepcopy(cfg["parameters"]),
+        "distribution": cfg["input"]["distribution"],
+        "seed": cfg["input"]["seed"],
         "status": run["status"],
         "valid": run["validation"]["valid"],
+        "validation": deepcopy(run["validation"]),
         "comparisons": metrics.get("comparisons", 0),
         "swaps": metrics.get("swaps", 0),
         "writes": metrics.get("writes", 0),
@@ -69,6 +73,7 @@ def compare_algorithms_on_same_input(
     input_config: dict[str, Any],
     parameters_map: dict[str, dict[str, Any]] | None = None,
     visualization_enabled: bool = False,
+    trace_limit: int = DEFAULT_TRACE_LIMIT,
 ) -> dict[str, Any]:
     """在完全相同的输入数组上运行多个排序算法并对比核心指标。"""
     if len(algorithms) < 2:
@@ -80,7 +85,7 @@ def compare_algorithms_on_same_input(
             "algorithm": algorithms[0],
             "input": deepcopy(input_config),
             "parameters": deepcopy((parameters_map or {}).get(algorithms[0], {})),
-            "visualization": {"enabled": visualization_enabled},
+            "visualization": {"enabled": visualization_enabled, "trace_limit": trace_limit},
         }
     )
     resolved_input = probe_cfg["input"]
@@ -108,7 +113,7 @@ def compare_algorithms_on_same_input(
                 "mode": "experiment",
                 "input": algo_input,
                 "parameters": deepcopy((parameters_map or {}).get(algo, {})),
-                "visualization": {"enabled": visualization_enabled},
+                "visualization": {"enabled": visualization_enabled, "trace_limit": trace_limit},
             }
         )
 
@@ -123,6 +128,7 @@ def compare_quick_sort_pivots(
     strategies: list[str] | None = None,
     pivot_seed: int | None = None,
     visualization_enabled: bool = False,
+    trace_limit: int = DEFAULT_TRACE_LIMIT,
 ) -> dict[str, Any]:
     """在相同输入与固定种子下对比快速排序的不同枢轴策略（默认 first 与 random）。"""
     chosen_strategies = strategies or ["first", "random"]
@@ -144,7 +150,7 @@ def compare_quick_sort_pivots(
                 "mode": "experiment",
                 "input": deepcopy(base_input),
                 "parameters": params,
-                "visualization": {"enabled": visualization_enabled},
+                "visualization": {"enabled": visualization_enabled, "trace_limit": trace_limit},
             }
         )
 
