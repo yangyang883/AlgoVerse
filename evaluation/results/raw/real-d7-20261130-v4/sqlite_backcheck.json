@@ -1,0 +1,76 @@
+[
+  {
+    "case_id": "EXE-0001",
+    "run_id": "9dc4004a-0601-4da0-b9a1-a5f4ec903bc3",
+    "output": [
+      1,
+      2,
+      3,
+      5,
+      8,
+      9
+    ],
+    "http_get_match": true,
+    "sqlite_match": true
+  },
+  {
+    "case_id": "EXE-0002",
+    "run_id": "9d408816-c02b-44c4-9991-ca120a2a61e6",
+    "output": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "http_get_match": true,
+    "sqlite_match": true
+  },
+  {
+    "case_id": "EXE-0003",
+    "run_id": "2b8d92d7-6ceb-4bf4-aa42-ac95e1198807",
+    "output": [
+      1,
+      2,
+      3,
+      5,
+      8,
+      9
+    ],
+    "http_get_match": true,
+    "sqlite_match": true
+  },
+  {
+    "case_id": "EXE-0004",
+    "run_id": "c532f76c-0e4f-486d-9de2-5223b1df6757",
+    "output": [
+      1,
+      2,
+      3,
+      5,
+      8,
+      9
+    ],
+    "http_get_match": true,
+    "sqlite_match": true
+  },
+  {
+    "case_id": "CEX-0004",
+    "run_id": "decd6723-ef3b-4233-b379-2a98a560977a",
+    "output": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "http_get_match": true,
+    "sqlite_match": true
+  }
+]

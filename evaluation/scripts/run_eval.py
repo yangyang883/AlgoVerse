@@ -95,14 +95,53 @@ def validate_cases(cases: list) -> None:
     print(f"[ok] schema check passed: {len(cases)} cases")
 
 
-def build_request(case: dict, step_index: int, run_id: str) -> tuple[dict, dict]:
+DEFAULT_SESSION_CONFIG = {
+    "schema_version": "1.0",
+    "algorithm": "bubble_sort",
+    "mode": "experiment",
+    "input": {"size": 50, "distribution": "random", "seed": 42},
+    "parameters": {},
+    "visualization": {"enabled": False},
+    "metrics": ["comparisons", "swaps"],
+}
+
+
+def build_request(case: dict, step_index: int, run_id: str, session_id: str | None = None) -> tuple[dict, dict]:
     step = case["input"]["steps"][step_index]
     body = json.loads(json.dumps(step["request"]))  # deep copy
     endpoint = step["endpoint"]
     headers = dict(step.get("headers", {}))
     if endpoint in ("/api/v1/chat", "/api/v1/experiments/parse") and "session_id" not in body:
-        body["session_id"] = f"eval-{run_id}-{case['case_id']}"
+        body["session_id"] = session_id or f"eval-{run_id}-{case['case_id']}"
+    if endpoint == "/api/v1/experiments/run" and session_id:
+        # run 走 header 关联会话，后续 chat 才能读到 last_run_id
+        headers.setdefault("X-Session-ID", session_id)
     return body, headers
+
+
+def case_session_config(case: dict) -> dict | None:
+    """让会话初始配置与该 case 的 run 配置一致，避免 CONFIG_CONFLICT。"""
+    for step in case["input"]["steps"]:
+        if step["endpoint"] == "/api/v1/experiments/run":
+            return step["request"]
+    return None
+
+
+def create_session(base_url: str, timeout: float, config: dict | None = None):
+    """真实创建会话，返回 (session_id, error, detail)。"""
+    status, raw, _latency, transport_error = post_json(
+        base_url.rstrip("/") + "/api/v1/conversations",
+        {"config": config or DEFAULT_SESSION_CONFIG},
+        timeout,
+    )
+    if transport_error:
+        return None, transport_error, raw[:800]
+    if status != 200:
+        return None, f"HTTP_{status}", raw[:800]
+    try:
+        return json.loads(raw)["data"]["session_id"], None, None
+    except (json.JSONDecodeError, KeyError, TypeError):
+        return None, "BAD_SESSION_RESPONSE", raw[:800]
 
 
 def post_json(url: str, body: dict, timeout: float, headers: dict | None = None):
@@ -286,9 +325,41 @@ def main() -> int:
                 summary["not_executed"] += 1
                 continue
 
+            session_id = None
+            if args.mode == "real":
+                session_id, session_err, session_detail = create_session(
+                    args.base_url, args.timeout, case_session_config(case)
+                )
+                if session_err:
+                    stat = by_category.setdefault(category, {"total": 0, "ok": 0, "failed": 0})
+                    stat["total"] += 1
+                    stat["failed"] += 1
+                    by_error[session_err] = by_error.get(session_err, 0) + 1
+                    item = {
+                        "case_id": case_id, "category": category, "run_id": run_id,
+                        "primary_code": session_err,
+                        "evidence": {
+                            "session_setup": session_err,
+                            "request_config": case_session_config(case),
+                            "response": session_detail,
+                        },
+                        "status": "open",
+                        "judged_at": None,
+                    }
+                    failures.append(item)
+                    ff.write(json.dumps(item, ensure_ascii=False) + "\n")
+                    rf.write(json.dumps({
+                        "case_id": case_id, "category": category, "step": -1,
+                        "endpoint": "/api/v1/conversations", "session_id": None,
+                        "error_class": session_err, "envelope_ok": False,
+                        "mode": args.mode,
+                        "response": session_detail,
+                        "captured_at": now_iso(),
+                    }, ensure_ascii=False) + "\n")
+                    continue
             case_runs = []
             for idx, step in enumerate(steps):
-                body, headers = build_request(case, idx, run_id)
+                body, headers = build_request(case, idx, run_id, session_id)
                 if args.mode == "mock":
                     status, raw, latency, transport_error = mock_response(case, idx, run_id)
                 else:
@@ -302,6 +373,7 @@ def main() -> int:
                     by_error[err] = by_error.get(err, 0) + 1
                 record = {
                     "case_id": case_id, "category": category, "step": idx,
+                    "session_id": session_id,
                     "endpoint": step["endpoint"], "request": body,
                     "request_headers": headers,
                     "http_status": status, "latency_ms": round(latency, 2),
