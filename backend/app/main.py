@@ -34,6 +34,7 @@ from app.schemas.models import (
 )
 from app.services.ai_parse import PlannerFailure, parse_with_qwen
 from app.services.chat import retrieve_knowledge
+from app.services.comparison import ComparisonConflict, ComparisonMissing, compare_persisted
 from app.services.conversation import (
     ConversationCapacity,
     ExpiredConversation,
@@ -162,6 +163,16 @@ async def tool_execution_failed(request: Request, exc: ToolExecutionFailed):
     return error_response(request, 500, "EXECUTION_FAILED", str(exc))
 
 
+@app.exception_handler(ComparisonMissing)
+async def comparison_missing(request: Request, exc: ComparisonMissing):
+    return error_response(request, 404, "NOT_FOUND", str(exc))
+
+
+@app.exception_handler(ComparisonConflict)
+async def comparison_conflict(request: Request, exc: ComparisonConflict):
+    return error_response(request, 409, "COMPARISON_CONFLICT", str(exc))
+
+
 @app.get("/api/v1/health", response_model=APIResponse[dict])
 def health(request: Request):
     return APIResponse(data={"status": "ok"}, request_id=request_id(request))
@@ -284,14 +295,18 @@ def parse(request: Request, body: ParseRequest):
 
 
 @app.post("/api/v1/experiments/compare", response_model=APIResponse[CompareResult],
+          response_model_exclude_unset=True,
           responses=ERROR_RESPONSES)
 def compare(request: Request, body: CompareRequest):
-    runs = [load_result(run_id) for run_id in body.run_ids]
-    if any(run is None for run in runs):
-        raise HTTPException(status_code=404, detail="Experiment not found")
-    if any(run.input != runs[0].input for run in runs[1:]):
-        raise HTTPException(status_code=409, detail="Experiments must use the same input")
-    return APIResponse(data=CompareResult(runs=runs, same_input=True), request_id=request_id(request))
+    try:
+        result = compare_persisted(body.run_ids, body.mode)
+    except ComparisonConflict as exc:
+        if "mode" not in body.model_fields_set:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        raise
+    if "mode" not in body.model_fields_set:
+        result = CompareResult(runs=result.runs, same_input=result.same_input)
+    return APIResponse(data=result, request_id=request_id(request))
 
 
 @app.get("/api/v1/experiments/{run_id}", response_model=APIResponse[ExperimentResult],

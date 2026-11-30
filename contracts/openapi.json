@@ -1648,6 +1648,15 @@
             "type": "array",
             "minItems": 2,
             "title": "Run Ids"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "fair",
+              "condition_shift"
+            ],
+            "title": "Mode",
+            "default": "fair"
           }
         },
         "additionalProperties": false,
@@ -1669,6 +1678,37 @@
           "same_input": {
             "type": "boolean",
             "title": "Same Input"
+          },
+          "comparison_status": {
+            "type": "string",
+            "enum": [
+              "comparable",
+              "partially_comparable",
+              "not_comparable"
+            ],
+            "title": "Comparison Status",
+            "default": "not_comparable"
+          },
+          "comparison_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Comparison Reasons"
+          },
+          "comparable_metrics": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Comparable Metrics"
+          },
+          "changed_variables": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Changed Variables"
           }
         },
         "additionalProperties": false,
@@ -1691,6 +1731,37 @@
           "same_input": {
             "type": "boolean",
             "title": "Same Input"
+          },
+          "comparison_status": {
+            "type": "string",
+            "enum": [
+              "comparable",
+              "partially_comparable",
+              "not_comparable"
+            ],
+            "title": "Comparison Status",
+            "default": "not_comparable"
+          },
+          "comparison_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Comparison Reasons"
+          },
+          "comparable_metrics": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Comparable Metrics"
+          },
+          "changed_variables": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Changed Variables"
           }
         },
         "additionalProperties": false,

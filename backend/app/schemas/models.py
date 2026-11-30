@@ -149,11 +149,16 @@ class ChatResult(StrictModel):
 
 class CompareRequest(StrictModel):
     run_ids: list[str] = Field(min_length=2)
+    mode: Literal["fair", "condition_shift"] = "fair"
 
 
 class CompareResult(StrictModel):
     runs: list[ExperimentResult]
     same_input: bool
+    comparison_status: Literal["comparable", "partially_comparable", "not_comparable"] = "not_comparable"
+    comparison_reasons: list[str] = Field(default_factory=list)
+    comparable_metrics: list[str] = Field(default_factory=list)
+    changed_variables: list[str] = Field(default_factory=list)
 
 
 class ToolProposal(StrictModel):
