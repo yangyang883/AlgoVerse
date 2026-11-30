@@ -1,0 +1,685 @@
+{
+  "status": "PASS",
+  "mode": "real-qwen-http",
+  "verified_at_utc": "2026-11-27T07:27:16.184Z",
+  "service": "http://127.0.0.1:8001",
+  "model": "qwen-flash",
+  "model_provenance": "user-reported and launcher configuration; not returned by HTTP or stored in the experiment row",
+  "prompt_version": "parse-v1.1.0",
+  "prompt_version_provenance": "current app.ai.prompts source; running process version not independently attested",
+  "git_head_at_verification": "83c03db",
+  "initial_user_run": {
+    "run_id": "fc9660fc-06b5-4ea6-8693-a3c4e45ec734",
+    "source": "user-reported qwen; not stored in experiment row",
+    "parse_and_run_request_ids": "not archived",
+    "sqlite_record": {
+      "run_id": "fc9660fc-06b5-4ea6-8693-a3c4e45ec734",
+      "algorithm": "bubble_sort",
+      "experiment_config": {
+        "schema_version": "1.0",
+        "algorithm": "bubble_sort",
+        "mode": "experiment",
+        "input": {
+          "size": 3,
+          "distribution": "random",
+          "seed": 42,
+          "values": [
+            3,
+            1,
+            2
+          ]
+        },
+        "parameters": {},
+        "visualization": {
+          "enabled": true
+        },
+        "metrics": [
+          "comparisons",
+          "swaps",
+          "elapsed_ms"
+        ]
+      },
+      "input_data": [
+        3,
+        1,
+        2
+      ],
+      "output_data": [
+        1,
+        2,
+        3
+      ],
+      "metrics": {
+        "comparisons": 3,
+        "swaps": 2,
+        "elapsed_ms": 0.1220999999986816
+      },
+      "validation": {
+        "valid": true,
+        "reason": null
+      },
+      "trace": [
+        {
+          "step": 0,
+          "type": "initial",
+          "indices": [],
+          "array": [
+            3,
+            1,
+            2
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 1,
+          "type": "compare",
+          "indices": [
+            0,
+            1
+          ],
+          "array": [
+            3,
+            1,
+            2
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 2,
+          "type": "swap",
+          "indices": [
+            0,
+            1
+          ],
+          "array": [
+            1,
+            3,
+            2
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 3,
+          "type": "compare",
+          "indices": [
+            1,
+            2
+          ],
+          "array": [
+            1,
+            3,
+            2
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 4,
+          "type": "swap",
+          "indices": [
+            1,
+            2
+          ],
+          "array": [
+            1,
+            2,
+            3
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 5,
+          "type": "compare",
+          "indices": [
+            0,
+            1
+          ],
+          "array": [
+            1,
+            2,
+            3
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 6,
+          "type": "complete",
+          "indices": [],
+          "array": [
+            1,
+            2,
+            3
+          ],
+          "metadata": {}
+        }
+      ],
+      "trace_truncated": 0,
+      "seed": 42,
+      "algorithm_version": "bubble_sort:v1",
+      "model_version": null,
+      "prompt_version": null,
+      "knowledge_version": null,
+      "execution_environment": {
+        "python": "3.9.13",
+        "machine": "AMD64",
+        "system": "Windows",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "timer": "time.perf_counter",
+        "execution_mode": "in_process",
+        "metric_definitions": {
+          "comparisons": "bubble_sort:v1 comparisons",
+          "swaps": "bubble_sort:v1 swaps",
+          "elapsed_ms": "time.perf_counter milliseconds"
+        }
+      },
+      "status": "completed",
+      "created_at": "2026-11-27 07:17:15.786229"
+    },
+    "http_get_status": 200,
+    "http_get_request_id": "75f806cb-d2f1-4fc2-901f-323dea3ff050"
+  },
+  "independent_http_chain": {
+    "request_text": "请用冒泡排序把3、1、2从小到大排序。",
+    "parse": {
+      "http_status": 200,
+      "request_id": "3c3d069f-fb79-4cbc-ae16-90107d166f6e",
+      "data": {
+        "config": {
+          "schema_version": "1.0",
+          "algorithm": "bubble_sort",
+          "mode": "experiment",
+          "input": {
+            "size": 3,
+            "distribution": "random",
+            "seed": 42,
+            "values": [
+              3,
+              1,
+              2
+            ]
+          },
+          "parameters": {},
+          "visualization": {
+            "enabled": true
+          },
+          "metrics": [
+            "comparisons",
+            "swaps",
+            "elapsed_ms"
+          ]
+        },
+        "source": "qwen",
+        "requires_confirmation": true,
+        "session_id": "ba6b3315-6bd0-4d9b-9541-c3c60cfac5f2"
+      }
+    },
+    "run": {
+      "http_status": 200,
+      "request_id": "0014a261-85ca-4682-90fc-46c6097b728c",
+      "data": {
+        "run_id": "bfb6912f-c5d7-471a-826f-1a5ad923b5aa",
+        "status": "completed",
+        "config": {
+          "schema_version": "1.0",
+          "algorithm": "bubble_sort",
+          "mode": "experiment",
+          "input": {
+            "size": 3,
+            "distribution": "random",
+            "seed": 42,
+            "values": [
+              3,
+              1,
+              2
+            ]
+          },
+          "parameters": {},
+          "visualization": {
+            "enabled": true
+          },
+          "metrics": [
+            "comparisons",
+            "swaps",
+            "elapsed_ms"
+          ]
+        },
+        "input": [
+          3,
+          1,
+          2
+        ],
+        "output": [
+          1,
+          2,
+          3
+        ],
+        "metrics": {
+          "comparisons": 3,
+          "swaps": 2,
+          "elapsed_ms": 0.3437999999960084
+        },
+        "validation": {
+          "valid": true,
+          "reason": null
+        },
+        "trace": [
+          {
+            "step": 0,
+            "type": "initial",
+            "indices": [],
+            "array": [
+              3,
+              1,
+              2
+            ],
+            "metadata": {}
+          },
+          {
+            "step": 1,
+            "type": "compare",
+            "indices": [
+              0,
+              1
+            ],
+            "array": [
+              3,
+              1,
+              2
+            ],
+            "metadata": {}
+          },
+          {
+            "step": 2,
+            "type": "swap",
+            "indices": [
+              0,
+              1
+            ],
+            "array": [
+              1,
+              3,
+              2
+            ],
+            "metadata": {}
+          },
+          {
+            "step": 3,
+            "type": "compare",
+            "indices": [
+              1,
+              2
+            ],
+            "array": [
+              1,
+              3,
+              2
+            ],
+            "metadata": {}
+          },
+          {
+            "step": 4,
+            "type": "swap",
+            "indices": [
+              1,
+              2
+            ],
+            "array": [
+              1,
+              2,
+              3
+            ],
+            "metadata": {}
+          },
+          {
+            "step": 5,
+            "type": "compare",
+            "indices": [
+              0,
+              1
+            ],
+            "array": [
+              1,
+              2,
+              3
+            ],
+            "metadata": {}
+          },
+          {
+            "step": 6,
+            "type": "complete",
+            "indices": [],
+            "array": [
+              1,
+              2,
+              3
+            ],
+            "metadata": {}
+          }
+        ],
+        "trace_truncated": false,
+        "created_at": "2026-11-27T07:23:57.577590Z"
+      }
+    },
+    "get": {
+      "http_status": 200,
+      "request_id": "b3bb9788-c2ce-411c-8083-31c187f7492d",
+      "data": {
+        "run_id": "bfb6912f-c5d7-471a-826f-1a5ad923b5aa",
+        "status": "completed",
+        "config": {
+          "schema_version": "1.0",
+          "algorithm": "bubble_sort",
+          "mode": "experiment",
+          "input": {
+            "size": 3,
+            "distribution": "random",
+            "seed": 42,
+            "values": [
+              3,
+              1,
+              2
+            ]
+          },
+          "parameters": {},
+          "visualization": {
+            "enabled": true
+          },
+          "metrics": [
+            "comparisons",
+            "swaps",
+            "elapsed_ms"
+          ]
+        },
+        "input": [
+          3,
+          1,
+          2
+        ],
+        "output": [
+          1,
+          2,
+          3
+        ],
+        "metrics": {
+          "comparisons": 3,
+          "swaps": 2,
+          "elapsed_ms": 0.3437999999960084
+        },
+        "validation": {
+          "valid": true,
+          "reason": null
+        },
+        "trace": [
+          {
+            "step": 0,
+            "type": "initial",
+            "indices": [],
+            "array": [
+              3,
+              1,
+              2
+            ],
+            "metadata": {}
+          },
+          {
+            "step": 1,
+            "type": "compare",
+            "indices": [
+              0,
+              1
+            ],
+            "array": [
+              3,
+              1,
+              2
+            ],
+            "metadata": {}
+          },
+          {
+            "step": 2,
+            "type": "swap",
+            "indices": [
+              0,
+              1
+            ],
+            "array": [
+              1,
+              3,
+              2
+            ],
+            "metadata": {}
+          },
+          {
+            "step": 3,
+            "type": "compare",
+            "indices": [
+              1,
+              2
+            ],
+            "array": [
+              1,
+              3,
+              2
+            ],
+            "metadata": {}
+          },
+          {
+            "step": 4,
+            "type": "swap",
+            "indices": [
+              1,
+              2
+            ],
+            "array": [
+              1,
+              2,
+              3
+            ],
+            "metadata": {}
+          },
+          {
+            "step": 5,
+            "type": "compare",
+            "indices": [
+              0,
+              1
+            ],
+            "array": [
+              1,
+              2,
+              3
+            ],
+            "metadata": {}
+          },
+          {
+            "step": 6,
+            "type": "complete",
+            "indices": [],
+            "array": [
+              1,
+              2,
+              3
+            ],
+            "metadata": {}
+          }
+        ],
+        "trace_truncated": false,
+        "created_at": "2026-11-27T07:23:57.577590Z"
+      }
+    },
+    "sqlite_record": {
+      "run_id": "bfb6912f-c5d7-471a-826f-1a5ad923b5aa",
+      "algorithm": "bubble_sort",
+      "experiment_config": {
+        "schema_version": "1.0",
+        "algorithm": "bubble_sort",
+        "mode": "experiment",
+        "input": {
+          "size": 3,
+          "distribution": "random",
+          "seed": 42,
+          "values": [
+            3,
+            1,
+            2
+          ]
+        },
+        "parameters": {},
+        "visualization": {
+          "enabled": true
+        },
+        "metrics": [
+          "comparisons",
+          "swaps",
+          "elapsed_ms"
+        ]
+      },
+      "input_data": [
+        3,
+        1,
+        2
+      ],
+      "output_data": [
+        1,
+        2,
+        3
+      ],
+      "metrics": {
+        "comparisons": 3,
+        "swaps": 2,
+        "elapsed_ms": 0.3437999999960084
+      },
+      "validation": {
+        "valid": true,
+        "reason": null
+      },
+      "trace": [
+        {
+          "step": 0,
+          "type": "initial",
+          "indices": [],
+          "array": [
+            3,
+            1,
+            2
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 1,
+          "type": "compare",
+          "indices": [
+            0,
+            1
+          ],
+          "array": [
+            3,
+            1,
+            2
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 2,
+          "type": "swap",
+          "indices": [
+            0,
+            1
+          ],
+          "array": [
+            1,
+            3,
+            2
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 3,
+          "type": "compare",
+          "indices": [
+            1,
+            2
+          ],
+          "array": [
+            1,
+            3,
+            2
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 4,
+          "type": "swap",
+          "indices": [
+            1,
+            2
+          ],
+          "array": [
+            1,
+            2,
+            3
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 5,
+          "type": "compare",
+          "indices": [
+            0,
+            1
+          ],
+          "array": [
+            1,
+            2,
+            3
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 6,
+          "type": "complete",
+          "indices": [],
+          "array": [
+            1,
+            2,
+            3
+          ],
+          "metadata": {}
+        }
+      ],
+      "trace_truncated": 0,
+      "seed": 42,
+      "algorithm_version": "bubble_sort:v1",
+      "model_version": null,
+      "prompt_version": null,
+      "knowledge_version": null,
+      "execution_environment": {
+        "python": "3.9.13",
+        "machine": "AMD64",
+        "system": "Windows",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "timer": "time.perf_counter",
+        "execution_mode": "in_process",
+        "metric_definitions": {
+          "comparisons": "bubble_sort:v1 comparisons",
+          "swaps": "bubble_sort:v1 swaps",
+          "elapsed_ms": "time.perf_counter milliseconds"
+        }
+      },
+      "status": "completed",
+      "created_at": "2026-11-27 07:23:57.577590"
+    }
+  },
+  "verification": {
+    "run_get_full_data_equal": true,
+    "run_sqlite_config_input_output_metrics_validation_trace_equal": true,
+    "initial_user_run_found": true,
+    "initial_user_run_output_correct": true,
+    "initial_user_run_validation_valid": true,
+    "initial_user_run_trace_count": 7
+  },
+  "limitations": [
+    "The initial user run did not retain its parse/run HTTP response or request IDs.",
+    "Model and prompt version are not persisted in the experiment rows or exposed by these HTTP responses.",
+    "The running server process commit cannot be proven from HTTP; git_head_at_verification is the current checkout."
+  ]
+}

@@ -29,6 +29,7 @@ from app.schemas.models import (
     ParseResult,
     ReportResult,
 )
+from app.services.ai_parse import PlannerFailure, parse_with_qwen
 from app.services.conversation import (
     ConversationCapacity,
     ExpiredConversation,
@@ -118,6 +119,12 @@ async def run_config_conflict(request: Request, exc: RunConfigConflict):
     return error_response(request, 409, "CONFIG_CONFLICT", str(exc))
 
 
+@app.exception_handler(PlannerFailure)
+async def planner_failure(request: Request, exc: PlannerFailure):
+    logger.warning("request %s provider failed: %s", request_id(request), exc.provider_code)
+    return error_response(request, exc.status, exc.code, exc.message)
+
+
 @app.get("/api/v1/health", response_model=APIResponse[dict])
 def health(request: Request):
     return APIResponse(data={"status": "ok"}, request_id=request_id(request))
@@ -205,10 +212,9 @@ def chat(request: Request, body: ChatRequest):
           responses=ERROR_RESPONSES)
 def parse(request: Request, body: ParseRequest):
     provider = getattr(app.state, "parse_provider", None)
-    if provider is None:
-        return not_implemented(request)
     try:
-        parsed = ParseResult.model_validate(provider(body))
+        candidate = provider(body) if provider is not None else parse_with_qwen(body, request_id(request))
+        parsed = ParseResult.model_validate(candidate)
     except TimeoutError as exc:
         raise HTTPException(status_code=504, detail="Model service timed out") from exc
     except ConnectionError as exc:
