@@ -5,7 +5,6 @@ import type {
   ExperimentConfig,
   ExperimentResult,
   ParseResult,
-  ReportResult,
 } from "../types/contracts";
 
 export class ApiError extends Error {
@@ -90,7 +89,7 @@ export const api = {
   load: (runId: string) =>
     request<ExperimentResult>(`/experiments/${encodeURIComponent(runId)}`),
   report: (runId: string) =>
-    request<ReportResult>(`/experiments/${encodeURIComponent(runId)}/report`),
+    request<{ explanation: string }>(`/experiments/${encodeURIComponent(runId)}/report`),
   chat: (message: string, sessionId: string) =>
     post<ChatResult>("/chat", { message, session_id: sessionId }),
 };
