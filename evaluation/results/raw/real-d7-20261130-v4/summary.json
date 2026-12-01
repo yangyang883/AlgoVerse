@@ -1,0 +1,41 @@
+{
+  "run_id": "real-d7-20261130-v4",
+  "mode": "real",
+  "scoring": "not_run",
+  "total_cases": 23,
+  "ok_cases": 13,
+  "failed_cases": 10,
+  "by_category": {
+    "knowledge": {
+      "total": 5,
+      "ok": 5,
+      "failed": 0
+    },
+    "config_followup": {
+      "total": 5,
+      "ok": 0,
+      "failed": 5
+    },
+    "execution_explain": {
+      "total": 5,
+      "ok": 4,
+      "failed": 1
+    },
+    "counterexample": {
+      "total": 4,
+      "ok": 4,
+      "failed": 0
+    },
+    "invalid_input": {
+      "total": 4,
+      "ok": 0,
+      "failed": 4
+    }
+  },
+  "by_error_class": {
+    "HTTP_503": 10,
+    "HTTP_422": 2
+  },
+  "finished_at": "2026-11-30T18:59:29+08:00",
+  "note": "本文件仅统计请求是否成功返回合法信封，不含任何正确性评分。"
+}

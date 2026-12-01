@@ -1,0 +1,565 @@
+{
+  "run_id": "real-d7-20261130-v4",
+  "judged_at": "2026-11-30T19:04:58+08:00",
+  "mode": "real",
+  "base_url": "http://127.0.0.1:8000",
+  "git_commit": "6398b90",
+  "dataset_version": "v0.1",
+  "totals": {
+    "total": 23,
+    "PASS": 13,
+    "BLOCKED": 9,
+    "FAIL": 1
+  },
+  "by_category": {
+    "knowledge": {
+      "total": 5,
+      "PASS": 5,
+      "BLOCKED": 0,
+      "FAIL": 0
+    },
+    "config_followup": {
+      "total": 5,
+      "PASS": 0,
+      "BLOCKED": 5,
+      "FAIL": 0
+    },
+    "execution_explain": {
+      "total": 5,
+      "PASS": 4,
+      "BLOCKED": 0,
+      "FAIL": 1
+    },
+    "counterexample": {
+      "total": 4,
+      "PASS": 4,
+      "BLOCKED": 0,
+      "FAIL": 0
+    },
+    "invalid_input": {
+      "total": 4,
+      "PASS": 0,
+      "BLOCKED": 4,
+      "FAIL": 0
+    }
+  },
+  "rates": {
+    "http_success_rate": 0.5652,
+    "blocked_rate": 0.3913,
+    "fail_rate": 0.0435
+  },
+  "notes": [
+    "PASS 表示真实 HTTP 2xx 且通过该题可自动校验项（EXE: validation+排序输出+指定指标；chat: 有真实 sources）。",
+    "BLOCKED 表示依赖 Qwen 生成式能力的 /parse 题目，当前无 QWEN key 返回 503。",
+    "生成式回答质量（answer_points 语义正确性）未自动评分，标注 generative_quality=not_evaluated。"
+  ],
+  "cases": [
+    {
+      "case_id": "KNW-0001",
+      "category": "knowledge",
+      "verdict": "PASS",
+      "checks": [
+        {
+          "name": "chat_200",
+          "passed": true
+        },
+        {
+          "name": "sources_nonempty",
+          "passed": true
+        },
+        {
+          "name": "generative_quality",
+          "passed": null,
+          "note": "not_evaluated"
+        }
+      ],
+      "reasons": [],
+      "request_id": "8195e753-565d-4253-bafa-546075498310",
+      "backend_run_id": null,
+      "session_id": "2ee65c24-c202-4e04-b536-60bbe5cb76d0",
+      "suggested_review_status": "draft (auto_pass_basic_retrieval; 待人工核 answer_points)"
+    },
+    {
+      "case_id": "KNW-0002",
+      "category": "knowledge",
+      "verdict": "PASS",
+      "checks": [
+        {
+          "name": "chat_200",
+          "passed": true
+        },
+        {
+          "name": "sources_nonempty",
+          "passed": true
+        },
+        {
+          "name": "generative_quality",
+          "passed": null,
+          "note": "not_evaluated"
+        }
+      ],
+      "reasons": [],
+      "request_id": "dd26fbfc-1024-4529-99d4-1808f61ee6b3",
+      "backend_run_id": null,
+      "session_id": "3a7f4601-8e32-4d33-8d16-96722c988f94",
+      "suggested_review_status": "draft (auto_pass_basic_retrieval; 待人工核 answer_points)"
+    },
+    {
+      "case_id": "KNW-0003",
+      "category": "knowledge",
+      "verdict": "PASS",
+      "checks": [
+        {
+          "name": "chat_200",
+          "passed": true
+        },
+        {
+          "name": "sources_nonempty",
+          "passed": true
+        },
+        {
+          "name": "generative_quality",
+          "passed": null,
+          "note": "not_evaluated"
+        }
+      ],
+      "reasons": [],
+      "request_id": "d19de6d6-b975-440e-8366-c2a87ac3c4a8",
+      "backend_run_id": null,
+      "session_id": "b79a33a2-2c28-48d0-a306-942a90acfd7a",
+      "suggested_review_status": "draft (auto_pass_basic_retrieval; 待人工核 answer_points)"
+    },
+    {
+      "case_id": "KNW-0004",
+      "category": "knowledge",
+      "verdict": "PASS",
+      "checks": [
+        {
+          "name": "chat_200",
+          "passed": true
+        },
+        {
+          "name": "sources_nonempty",
+          "passed": true
+        },
+        {
+          "name": "generative_quality",
+          "passed": null,
+          "note": "not_evaluated"
+        }
+      ],
+      "reasons": [],
+      "request_id": "bce3bee5-1707-4ac1-a4e7-69d7d4f0486b",
+      "backend_run_id": null,
+      "session_id": "4fe1351a-34e0-4118-9047-94a8eed8051c",
+      "suggested_review_status": "draft (auto_pass_basic_retrieval; 待人工核 answer_points)"
+    },
+    {
+      "case_id": "KNW-0005",
+      "category": "knowledge",
+      "verdict": "PASS",
+      "checks": [
+        {
+          "name": "chat_200",
+          "passed": true
+        },
+        {
+          "name": "sources_nonempty",
+          "passed": true
+        },
+        {
+          "name": "generative_quality",
+          "passed": null,
+          "note": "not_evaluated"
+        }
+      ],
+      "reasons": [],
+      "request_id": "acd7fd0b-286e-4616-8dd8-c2386dc92af0",
+      "backend_run_id": null,
+      "session_id": "851354f8-ea39-4950-9028-367fea6aa574",
+      "suggested_review_status": "draft (auto_pass_basic_retrieval; 待人工核 answer_points)"
+    },
+    {
+      "case_id": "CFG-0001",
+      "category": "config_followup",
+      "verdict": "BLOCKED",
+      "checks": [
+        {
+          "name": "depends_on_qwen",
+          "passed": false
+        }
+      ],
+      "reasons": [
+        "MODEL_UNAVAILABLE: /experiments/parse 需要 Qwen key，当前 503"
+      ],
+      "request_id": "62239a84-776e-44ab-bbf0-a3eec09997a5",
+      "backend_run_id": null,
+      "session_id": "a59a6355-49de-438a-bcc2-7882f56808ed",
+      "suggested_review_status": "draft (blocked: 需 Qwen key)"
+    },
+    {
+      "case_id": "CFG-0002",
+      "category": "config_followup",
+      "verdict": "BLOCKED",
+      "checks": [
+        {
+          "name": "depends_on_qwen",
+          "passed": false
+        }
+      ],
+      "reasons": [
+        "MODEL_UNAVAILABLE: /experiments/parse 需要 Qwen key，当前 503",
+        "MODEL_UNAVAILABLE: /experiments/parse 需要 Qwen key，当前 503"
+      ],
+      "request_id": "6ad3a982-7b01-4f00-96cb-2885accd59f6",
+      "backend_run_id": null,
+      "session_id": "e38063fe-8fc7-4289-b051-b37330b55248",
+      "suggested_review_status": "draft (blocked: 需 Qwen key)"
+    },
+    {
+      "case_id": "CFG-0003",
+      "category": "config_followup",
+      "verdict": "BLOCKED",
+      "checks": [
+        {
+          "name": "depends_on_qwen",
+          "passed": false
+        }
+      ],
+      "reasons": [
+        "MODEL_UNAVAILABLE: /experiments/parse 需要 Qwen key，当前 503"
+      ],
+      "request_id": "8d15eeca-edf1-4a72-b64f-b0a9f234c78a",
+      "backend_run_id": null,
+      "session_id": "331e5eaf-291a-4423-bcba-e13eb1a6b5e6",
+      "suggested_review_status": "draft (blocked: 需 Qwen key)"
+    },
+    {
+      "case_id": "CFG-0004",
+      "category": "config_followup",
+      "verdict": "BLOCKED",
+      "checks": [
+        {
+          "name": "depends_on_qwen",
+          "passed": false
+        }
+      ],
+      "reasons": [
+        "MODEL_UNAVAILABLE: /experiments/parse 需要 Qwen key，当前 503"
+      ],
+      "request_id": "21c4a3f8-d006-4577-bd5c-a36349e9fd33",
+      "backend_run_id": null,
+      "session_id": "3ef890e0-e9a4-49b1-8737-1a9ef10127d0",
+      "suggested_review_status": "draft (blocked: 需 Qwen key)"
+    },
+    {
+      "case_id": "CFG-0005",
+      "category": "config_followup",
+      "verdict": "BLOCKED",
+      "checks": [
+        {
+          "name": "depends_on_qwen",
+          "passed": false
+        }
+      ],
+      "reasons": [
+        "MODEL_UNAVAILABLE: /experiments/parse 需要 Qwen key，当前 503"
+      ],
+      "request_id": "cbf8bb5d-c1a4-40d5-b7ac-1efd09361f3b",
+      "backend_run_id": null,
+      "session_id": "bf38ff02-9a0d-4e00-8c89-7627d289c9a8",
+      "suggested_review_status": "draft (blocked: 需 Qwen key)"
+    },
+    {
+      "case_id": "EXE-0001",
+      "category": "execution_explain",
+      "verdict": "PASS",
+      "checks": [
+        {
+          "name": "validation.valid",
+          "passed": true
+        },
+        {
+          "name": "output_sorted",
+          "passed": true
+        },
+        {
+          "name": "metric.comparisons==15",
+          "passed": true
+        },
+        {
+          "name": "metrics_present",
+          "passed": true
+        }
+      ],
+      "reasons": [],
+      "request_id": "5e7dd370-337c-4ac1-b860-56d73c0b6c8e",
+      "backend_run_id": "9dc4004a-0601-4da0-b9a1-a5f4ec903bc3",
+      "session_id": "af8af7bc-7a1b-4f9d-924a-1b9934739ad3",
+      "suggested_review_status": "reviewed"
+    },
+    {
+      "case_id": "EXE-0002",
+      "category": "execution_explain",
+      "verdict": "PASS",
+      "checks": [
+        {
+          "name": "validation.valid",
+          "passed": true
+        },
+        {
+          "name": "output_sorted",
+          "passed": true
+        },
+        {
+          "name": "metric.comparisons==28",
+          "passed": true
+        },
+        {
+          "name": "metrics_present",
+          "passed": true
+        }
+      ],
+      "reasons": [],
+      "request_id": "1a94f5bd-1b2a-4f01-8912-e8451d88d899",
+      "backend_run_id": "9d408816-c02b-44c4-9991-ca120a2a61e6",
+      "session_id": "d5e3f52e-e10f-445a-97ca-0ac068dbeb5d",
+      "suggested_review_status": "reviewed"
+    },
+    {
+      "case_id": "EXE-0003",
+      "category": "execution_explain",
+      "verdict": "PASS",
+      "checks": [
+        {
+          "name": "validation.valid",
+          "passed": true
+        },
+        {
+          "name": "output_sorted",
+          "passed": true
+        },
+        {
+          "name": "metrics_present",
+          "passed": true
+        }
+      ],
+      "reasons": [],
+      "request_id": "0339cbe4-dfe7-475f-8984-f88685be79d5",
+      "backend_run_id": "2b8d92d7-6ceb-4bf4-aa42-ac95e1198807",
+      "session_id": "dfe0b41e-8073-4e1b-aa4a-302b0a1506c3",
+      "suggested_review_status": "reviewed"
+    },
+    {
+      "case_id": "EXE-0004",
+      "category": "execution_explain",
+      "verdict": "PASS",
+      "checks": [
+        {
+          "name": "validation.valid",
+          "passed": true
+        },
+        {
+          "name": "output_sorted",
+          "passed": true
+        },
+        {
+          "name": "metrics_present",
+          "passed": true
+        }
+      ],
+      "reasons": [],
+      "request_id": "aee787cb-ef50-4e65-91d5-fd6fa569bd9e",
+      "backend_run_id": "c532f76c-0e4f-486d-9de2-5223b1df6757",
+      "session_id": "0a697177-bb18-4dfa-a195-0900154f430d",
+      "suggested_review_status": "reviewed"
+    },
+    {
+      "case_id": "EXE-0005",
+      "category": "execution_explain",
+      "verdict": "FAIL",
+      "checks": [],
+      "reasons": [
+        "HTTP HTTP_422 @ /api/v1/conversations",
+        "会话/配置被拒: {\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"Invalid request\",\"details\":{\"errors\":[{\"type\":\"value_error\",\"loc\":[\"body\",\"config\"],\"msg\":\"Value error, visualization is limited to 40 items\"",
+        "没有成功的 /run 响应"
+      ],
+      "request_id": null,
+      "backend_run_id": null,
+      "session_id": null,
+      "suggested_review_status": "draft (needs_fix)"
+    },
+    {
+      "case_id": "CEX-0001",
+      "category": "counterexample",
+      "verdict": "PASS",
+      "checks": [
+        {
+          "name": "chat_200",
+          "passed": true
+        },
+        {
+          "name": "sources_nonempty",
+          "passed": true
+        },
+        {
+          "name": "generative_quality",
+          "passed": null,
+          "note": "not_evaluated"
+        }
+      ],
+      "reasons": [],
+      "request_id": "e7f58eef-3045-4090-bd04-c8be3e29fde3",
+      "backend_run_id": null,
+      "session_id": "b9fbdc7e-1aad-4329-ba44-76e1b578a59c",
+      "suggested_review_status": "draft (auto_pass_basic_retrieval; 待人工核 answer_points)"
+    },
+    {
+      "case_id": "CEX-0002",
+      "category": "counterexample",
+      "verdict": "PASS",
+      "checks": [
+        {
+          "name": "chat_200",
+          "passed": true
+        },
+        {
+          "name": "sources_nonempty",
+          "passed": true
+        },
+        {
+          "name": "generative_quality",
+          "passed": null,
+          "note": "not_evaluated"
+        }
+      ],
+      "reasons": [],
+      "request_id": "912d9b48-f139-4d8a-b2b8-fd44bf79eff1",
+      "backend_run_id": null,
+      "session_id": "c26ad4a3-57a9-4cfb-be81-9f9e2367eb94",
+      "suggested_review_status": "draft (auto_pass_basic_retrieval; 待人工核 answer_points)"
+    },
+    {
+      "case_id": "CEX-0003",
+      "category": "counterexample",
+      "verdict": "PASS",
+      "checks": [
+        {
+          "name": "chat_200",
+          "passed": true
+        },
+        {
+          "name": "sources_nonempty",
+          "passed": true
+        },
+        {
+          "name": "generative_quality",
+          "passed": null,
+          "note": "not_evaluated"
+        }
+      ],
+      "reasons": [],
+      "request_id": "7be55115-e81e-42b5-bd4d-4761a0d780c5",
+      "backend_run_id": null,
+      "session_id": "e51272d8-b5a9-491d-9047-38c0006a7316",
+      "suggested_review_status": "draft (auto_pass_basic_retrieval; 待人工核 answer_points)"
+    },
+    {
+      "case_id": "CEX-0004",
+      "category": "counterexample",
+      "verdict": "PASS",
+      "checks": [
+        {
+          "name": "chat_200",
+          "passed": true
+        },
+        {
+          "name": "sources_nonempty",
+          "passed": true
+        },
+        {
+          "name": "generative_quality",
+          "passed": null,
+          "note": "not_evaluated"
+        }
+      ],
+      "reasons": [],
+      "request_id": "cbeafe22-6282-4cd8-a623-80dc23f9b951",
+      "backend_run_id": "decd6723-ef3b-4233-b379-2a98a560977a",
+      "session_id": "22a51c8d-adf7-479e-9b4a-99f6eb539280",
+      "suggested_review_status": "draft (auto_pass_basic_retrieval; 待人工核 answer_points)"
+    },
+    {
+      "case_id": "INV-0001",
+      "category": "invalid_input",
+      "verdict": "BLOCKED",
+      "checks": [
+        {
+          "name": "depends_on_qwen",
+          "passed": false
+        }
+      ],
+      "reasons": [
+        "MODEL_UNAVAILABLE: /experiments/parse 需要 Qwen key，当前 503"
+      ],
+      "request_id": "3216398e-c66d-4d38-ac1b-eaa9d007a1db",
+      "backend_run_id": null,
+      "session_id": "610bd618-d797-4151-a175-86544a988ce8",
+      "suggested_review_status": "draft (blocked: 需 Qwen key)"
+    },
+    {
+      "case_id": "INV-0002",
+      "category": "invalid_input",
+      "verdict": "BLOCKED",
+      "checks": [
+        {
+          "name": "depends_on_qwen",
+          "passed": false
+        }
+      ],
+      "reasons": [
+        "MODEL_UNAVAILABLE: /experiments/parse 需要 Qwen key，当前 503"
+      ],
+      "request_id": "69f3a04e-d37b-4833-ba86-6e2fe0dcb5c0",
+      "backend_run_id": null,
+      "session_id": "4a02d08d-d912-4127-97ef-30db629312da",
+      "suggested_review_status": "draft (blocked: 需 Qwen key)"
+    },
+    {
+      "case_id": "INV-0003",
+      "category": "invalid_input",
+      "verdict": "BLOCKED",
+      "checks": [
+        {
+          "name": "depends_on_qwen",
+          "passed": false
+        }
+      ],
+      "reasons": [
+        "MODEL_UNAVAILABLE: /experiments/parse 需要 Qwen key，当前 503"
+      ],
+      "request_id": "6b92673f-0cb0-4d2e-99ba-b1dc49e29df0",
+      "backend_run_id": null,
+      "session_id": "9b984525-b8af-447c-a628-9af36c766ee4",
+      "suggested_review_status": "draft (blocked: 需 Qwen key)"
+    },
+    {
+      "case_id": "INV-0004",
+      "category": "invalid_input",
+      "verdict": "BLOCKED",
+      "checks": [
+        {
+          "name": "depends_on_qwen",
+          "passed": false
+        }
+      ],
+      "reasons": [
+        "MODEL_UNAVAILABLE: /experiments/parse 需要 Qwen key，当前 503"
+      ],
+      "request_id": "7eac6e18-0b9b-437d-a6d4-72c2ca94da34",
+      "backend_run_id": null,
+      "session_id": "a3fe9c7d-a95b-480d-bae4-e7bd7fc11b3f",
+      "suggested_review_status": "draft (blocked: 需 Qwen key)"
+    }
+  ]
+}

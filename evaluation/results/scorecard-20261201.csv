@@ -1,0 +1,24 @@
+﻿case_id,category,verdict,denominator,error_class,http_status,request_id,backend_run_id,validation_valid,note
+CEX-0001,counterexample,PASS,executable,,200,10c0ee2e-c58d-4d4f-85b0-129174e4487b,,None,PASS
+CEX-0002,counterexample,PASS,executable,,200,10c520fc-5573-4499-ac15-85ee2645dfe4,,None,PASS
+CEX-0003,counterexample,PASS,executable,,200,999b25ca-853e-4d02-9d20-e581b3264840,,None,PASS
+CEX-0004,counterexample,PASS,executable,,200,ba2adc09-dee6-4463-a6e9-dd0faf4a2dfb,817bb5d5-03d7-4334-ba00-313fe3aa5f81,True,PASS
+CFG-0001,config_followup,BLOCKED,environment_blocked,HTTP_503,503,e5d84621-18f0-497c-a642-c176a8753916,,None,依赖 /parse(Qwen key)，503 MODEL_UNAVAILABLE
+CFG-0002,config_followup,BLOCKED,environment_blocked,HTTP_503,503,f110935d-2e4a-4bc7-8115-beef04a4cf14,,None,依赖 /parse(Qwen key)，503 MODEL_UNAVAILABLE
+CFG-0003,config_followup,BLOCKED,environment_blocked,HTTP_503,422,0d6a4271-5eb8-49a3-af50-6e99c502bcfb,,None,依赖 /parse(Qwen key)，503 MODEL_UNAVAILABLE
+CFG-0004,config_followup,BLOCKED,environment_blocked,HTTP_503,503,b9f6f1a2-4eab-481c-b5c1-6da4f0faeff5,,None,依赖 /parse(Qwen key)，503 MODEL_UNAVAILABLE
+CFG-0005,config_followup,BLOCKED,environment_blocked,HTTP_503,503,19c8b6c2-e865-493a-af57-7302273d7a48,,None,依赖 /parse(Qwen key)，503 MODEL_UNAVAILABLE
+EXE-0001,execution_explain,PASS,executable,,200,0fa4843c-ed28-48b1-9a54-cb2dc5194855,68ffb734-47a7-4f10-9e30-c179b9a85338,True,PASS
+EXE-0002,execution_explain,PASS,executable,,200,285d90e9-2223-46b0-9b29-7bc21791f2cc,89f2d600-9238-493f-8419-030620809f17,True,PASS
+EXE-0003,execution_explain,PASS,executable,,200,1a70ff73-22dd-4861-91f9-036e284c4419,408df343-25ae-4206-b46b-c246547354e9,True,PASS
+EXE-0004,execution_explain,PASS,executable,,200,5a99461b-2d09-498c-9fe0-73fb069cf050,f944745a-d5e6-4fb7-a1b2-8da01d30dd5b,True,PASS
+EXE-0005,execution_explain,FAIL,executable,HTTP_422,,15726c9d-f82f-4072-9a9a-96957356a814,,None,产品口径冲突，见 issue #18
+INV-0001,invalid_input,BLOCKED,environment_blocked,HTTP_503,503,6e032503-6c69-49c0-9054-407c223b8281,,None,依赖 /parse(Qwen key)，503 MODEL_UNAVAILABLE
+INV-0002,invalid_input,BLOCKED,environment_blocked,HTTP_503,503,90d2c69e-83f6-41bd-a37f-9eb9e2445d05,,None,依赖 /parse(Qwen key)，503 MODEL_UNAVAILABLE
+INV-0003,invalid_input,BLOCKED,environment_blocked,HTTP_503,503,58a4e4ea-2128-47bc-b945-1016b668dc34,,None,依赖 /parse(Qwen key)，503 MODEL_UNAVAILABLE
+INV-0004,invalid_input,BLOCKED,environment_blocked,HTTP_503,503,853a57bf-27ba-429b-8ea9-86eca8e1824e,,None,依赖 /parse(Qwen key)，503 MODEL_UNAVAILABLE
+KNW-0001,knowledge,PASS,executable,,200,5e74c7d3-4b7f-463d-96d1-ea8c215c54e3,,None,PASS
+KNW-0002,knowledge,PASS,executable,,200,236fa4d9-bf52-49b0-badc-27c8c63b0932,,None,PASS
+KNW-0003,knowledge,PASS,executable,,200,8caf96e4-4ca0-4f30-9d0d-16775f2a5e07,,None,PASS
+KNW-0004,knowledge,PASS,executable,,200,60a11195-9e9a-42ab-b6ec-1bbd1050d3f6,,None,PASS
+KNW-0005,knowledge,PASS,executable,,200,44527b11-1e1b-4150-aace-5839330499ef,,None,PASS
