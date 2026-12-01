@@ -1,6 +1,6 @@
 """Map member 1's planner outcome to the existing parse API contract."""
 
-from app.ai import errors, planner
+from app.ai import errors, planner, tools
 from app.ai.session import suggest_revision
 from app.schemas.models import ExperimentConfig, ParseResult, ToolProposal
 from app.services.conversation import conversations
@@ -28,10 +28,14 @@ def parse_with_qwen(body, request_id: str) -> ParseResult:
     outcome = planner.parse(body.text, session=session, request_id=request_id)
     if outcome.status == "ok" and outcome.config is not None:
         parsed = outcome.to_contract_result()
-        for item in outcome.tool_suggestions:
-            if item["tool"] != "run_registered_algorithm":
+        try:
+            suggestions = tools.validate_suggestions(outcome.tool_suggestions)
+        except errors.AIError as exc:
+            raise PlannerFailure(422, "VALIDATION_ERROR", exc.code, "Invalid tool suggestion") from exc
+        for item in suggestions:
+            if item.tool != "run_registered_algorithm":
                 continue
-            args = item["arguments"]
+            args = item.arguments
             try:
                 config = ExperimentConfig.model_validate(args.get("config", outcome.config))
             except ValueError as exc:

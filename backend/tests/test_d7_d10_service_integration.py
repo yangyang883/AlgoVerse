@@ -57,3 +57,19 @@ def test_local_revision_preview_leaves_session_config_unchanged():
             "changes": suggested["suggested_changes"],
         })
         assert revision.json()["data"]["last_config"]["input"]["size"] == 30
+
+
+@pytest.mark.parametrize("suggestion", [
+    {"tool": "unknown_tool", "arguments": {}},
+    {"tool": "run_registered_algorithm", "arguments": {"unexpected": True}},
+])
+def test_service_rejects_invalid_model_suggestions(tmp_path, monkeypatch, suggestion):
+    monkeypatch.setenv("ALGOVERSE_DB_PATH", str(tmp_path / "runs.db"))
+    monkeypatch.setattr(ai_parse.planner, "parse", lambda *_args, **_kwargs: ParseOutcome(
+        status="ok", source="mock", config=ExperimentConfig(), tool_suggestions=[suggestion],
+    ))
+    with TestClient(app) as client:
+        response = client.post("/api/v1/experiments/parse", json={"text": "sort"})
+    assert response.status_code == 422
+    assert response.headers["X-Request-ID"] == response.json()["request_id"]
+    assert not (tmp_path / "runs.db").exists()

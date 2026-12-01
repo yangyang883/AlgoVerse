@@ -33,6 +33,7 @@ const message = ref(""),
   lookupId = ref(""),
   lookupStatus = ref(""),
   chatList = ref<HTMLElement>();
+const reportText = ref("");
 const player = ref<InstanceType<typeof SortPlayer>>();
 type Message = {
   id: number;
@@ -167,6 +168,7 @@ async function run() {
   lookupStatus.value = "";
   player.value?.pause();
   try {
+    reportText.value = "";
     result.value = await api.run(confirmed.value, session.value.session_id);
     session.value = { ...session.value, last_run_id: result.value.run_id };
     lookupId.value = result.value.run_id;
@@ -176,6 +178,19 @@ async function run() {
     operation.value = "";
   }
 }
+async function loadReport() {
+  if (busy.value || !result.value) return;
+  operation.value = "report";
+  error.value = "";
+  try {
+    reportText.value = (await api.report(result.value.run_id)).explanation;
+  } catch (cause) {
+    error.value = describeError(cause);
+  } finally {
+    operation.value = "";
+  }
+}
+
 async function loadRun() {
   if (busy.value || !lookupId.value.trim()) return;
   operation.value = "lookup";
@@ -183,6 +198,7 @@ async function loadRun() {
   lookupStatus.value = "";
   player.value?.pause();
   try {
+    reportText.value = "";
     result.value = await api.load(lookupId.value.trim());
     lookupStatus.value =
       "已从 SQLite 回查。画面与指标对应此历史实验；右侧编辑配置保持不变。";
@@ -451,6 +467,10 @@ function metric(value: number, key: string) {
               RUN ID <code data-testid="run-id">{{ result.run_id }}</code>
             </p></template
           >
+          <button v-if="result" class="secondary" :disabled="busy" @click="loadReport">
+            查看运行解释
+          </button>
+          <pre v-if="reportText">{{ reportText }}</pre>
           <form class="lookup" @submit.prevent="loadRun">
             <label for="run-lookup">历史实验回查</label>
             <div>
