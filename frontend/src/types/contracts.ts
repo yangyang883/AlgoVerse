@@ -1,5 +1,6 @@
 // Generated from backend/app/schemas/models.py. Do not edit.
 export type ExperimentInput = { size?: number; distribution?: "random" | "sorted" | "reversed"; seed?: number; values?: (number)[] | null };
+export type ToolProposal = { tool_name: string; config?: ExperimentConfig | null; run_id?: string | null };
 export type ValidationResult = { valid: boolean; reason?: string | null };
 export type Visualization = { enabled?: boolean };
 export type ExperimentConfig = { schema_version?: "1.0"; algorithm?: "bubble_sort" | "insertion_sort" | "quick_sort" | "merge_sort"; mode?: "experiment"; input?: ExperimentInput; parameters?: Record<string, unknown>; visualization?: Visualization; metrics?: ("comparisons" | "swaps" | "elapsed_ms")[] };
@@ -10,7 +11,7 @@ export type ConversationState = { session_id: string; current_algorithm?: string
 export type ConversationStartRequest = { config: ExperimentConfig };
 export type ConversationRevisionRequest = { changes: Record<string, unknown> };
 export type ParseRequest = { text: string; session_id?: string | null; confirmed_changes?: Record<string, unknown> | null };
-export type ParseResult = { config: ExperimentConfig; source: "qwen" | "manual" | "mock"; requires_confirmation?: boolean; session_id?: string | null };
+export type ParseResult = { config: ExperimentConfig; source: "qwen" | "manual" | "mock"; requires_confirmation?: boolean; suggested_changes?: Record<string, unknown> | null; tool_proposals?: (ToolProposal)[]; session_id?: string | null };
 export type APIError = { code: string; message: string; details?: Record<string, unknown> | null };
 export type ExperimentHypothesis = { hypothesis_id: string; hypothesis_type: "distribution_effect" | "same_input_comparison"; question: string; assumptions?: (string)[]; expected_observation: string };
 export type ExperimentPlanRequest = { hypothesis: ExperimentHypothesis; experiment_type: "distribution_effect" | "same_input_comparison"; configurations: (ExperimentConfig)[]; repetitions?: number };

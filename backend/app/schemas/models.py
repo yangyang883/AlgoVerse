@@ -52,7 +52,7 @@ class ExperimentConfig(StrictModel):
         elif self.parameters:
             raise ValueError(f"{self.algorithm} does not accept parameters")
         if self.visualization.enabled and self.input.size > 40:
-            raise ValueError("visualization is limited to 40 items")
+            raise ValueError("visualization is limited to 40 items; disable visualization and submit again")
         return self
 
 
@@ -128,10 +128,18 @@ class ParseRequest(StrictModel):
     confirmed_changes: Optional[dict[str, Any]] = None
 
 
+class ToolProposal(StrictModel):
+    tool_name: str = Field(min_length=1)
+    config: Optional[ExperimentConfig] = None
+    run_id: Optional[str] = None
+
+
 class ParseResult(StrictModel):
     config: ExperimentConfig
     source: Literal["qwen", "manual", "mock"]
     requires_confirmation: bool = True
+    suggested_changes: Optional[dict[str, Any]] = None
+    tool_proposals: list[ToolProposal] = Field(default_factory=list)
     session_id: Optional[str] = None
 
 
@@ -159,12 +167,6 @@ class CompareResult(StrictModel):
     comparison_reasons: list[str] = Field(default_factory=list)
     comparable_metrics: list[str] = Field(default_factory=list)
     changed_variables: list[str] = Field(default_factory=list)
-
-
-class ToolProposal(StrictModel):
-    tool_name: str = Field(min_length=1)
-    config: Optional[ExperimentConfig] = None
-    run_id: Optional[str] = None
 
 
 class ToolExecuteRequest(StrictModel):
