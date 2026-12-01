@@ -12,6 +12,8 @@ from app.schemas.models import (
     AlgorithmCapability,
     APIError,
     APIResponse,
+    ChatRequest,
+    ChatResult,
     ConversationRevisionRequest,
     ConversationStartRequest,
     ConversationState,
@@ -30,6 +32,7 @@ MODELS = [
     ExperimentConfig, ExperimentResult, TraceEvent, AlgorithmCapability, ConversationState,
     ConversationStartRequest, ConversationRevisionRequest, ParseRequest, ParseResult, APIError,
     ExperimentHypothesis, ExperimentPlanRequest, EvidencePlan, EvidenceReport,
+    ChatRequest, ChatResult,
 ]
 NAMES = {"ExperimentConfig": "experiment", "ExperimentResult": "result", "TraceEvent": "trace"}
 

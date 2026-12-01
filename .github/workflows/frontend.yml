@@ -2,13 +2,33 @@ name: Frontend CI
 on: [push, pull_request]
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # Keep the OS compatible with the Playwright version in package-lock.json.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install
+      - run: npm ci --legacy-peer-deps
+        working-directory: frontend
+      - run: npm test
         working-directory: frontend
       - run: npm run build
         working-directory: frontend
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install real sorting HTTP backend
+        run: python -m pip install fastapi==0.120.1 starlette==0.48.0 pydantic==2.12.3 'uvicorn>=0.23,<1' 'sqlalchemy>=2,<3' 'httpx>=0.24,<1' 'numpy>=1.24,<3'
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - name: Real backend browser integration (BGE chat requires separate model validation)
+        run: npm run test:e2e
+        working-directory: frontend
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frontend-browser-evidence
+          path: |
+            frontend/playwright-report/
+            frontend/test-results/

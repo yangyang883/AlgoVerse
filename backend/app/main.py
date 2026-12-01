@@ -8,6 +8,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 
+from app.ai import errors as ai_errors
 from app.db.experiments import dispose_database, load_result, save_result
 from app.engine.registry import CAPABILITIES
 from app.schemas.models import (
@@ -29,6 +30,8 @@ from app.schemas.models import (
     ParseResult,
     ReportResult,
 )
+from app.services.ai_parse import PlannerFailure, parse_with_qwen
+from app.services.chat import retrieve_knowledge
 from app.services.conversation import (
     ConversationCapacity,
     ExpiredConversation,
@@ -118,6 +121,12 @@ async def run_config_conflict(request: Request, exc: RunConfigConflict):
     return error_response(request, 409, "CONFIG_CONFLICT", str(exc))
 
 
+@app.exception_handler(PlannerFailure)
+async def planner_failure(request: Request, exc: PlannerFailure):
+    logger.warning("request %s provider failed: %s", request_id(request), exc.provider_code)
+    return error_response(request, exc.status, exc.code, exc.message)
+
+
 @app.get("/api/v1/health", response_model=APIResponse[dict])
 def health(request: Request):
     return APIResponse(data={"status": "ok"}, request_id=request_id(request))
@@ -196,19 +205,29 @@ def not_implemented(request: Request):
     ).model_dump(mode="json"))
 
 
-@app.post("/api/v1/chat", response_model=APIResponse[ChatResult])
+@app.post("/api/v1/chat", response_model=APIResponse[ChatResult], responses=ERROR_RESPONSES)
 def chat(request: Request, body: ChatRequest):
-    return not_implemented(request)
+    if not body.session_id:
+        raise MissingConversation
+    state = conversations.get(body.session_id)
+    try:
+        evidence = retrieve_knowledge(body.message)
+    except ai_errors.AIError as exc:
+        logger.warning("request %s knowledge retrieval failed: %s", request_id(request), exc.code)
+        raise HTTPException(status_code=503, detail="Knowledge retrieval unavailable") from exc
+    return APIResponse(data=ChatResult(
+        session_id=state.session_id, answer=evidence.answer,
+        sources=[item["source_id"] for item in evidence.sources], state=state,
+    ), request_id=request_id(request))
 
 
 @app.post("/api/v1/experiments/parse", response_model=APIResponse[ParseResult],
           responses=ERROR_RESPONSES)
 def parse(request: Request, body: ParseRequest):
     provider = getattr(app.state, "parse_provider", None)
-    if provider is None:
-        return not_implemented(request)
     try:
-        parsed = ParseResult.model_validate(provider(body))
+        candidate = provider(body) if provider is not None else parse_with_qwen(body, request_id(request))
+        parsed = ParseResult.model_validate(candidate)
     except TimeoutError as exc:
         raise HTTPException(status_code=504, detail="Model service timed out") from exc
     except ConnectionError as exc:

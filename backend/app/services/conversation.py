@@ -10,7 +10,7 @@ from app.schemas.models import ConversationState, ExperimentConfig
 
 EDITABLE_FIELDS = {
     "algorithm", "input.size", "input.distribution", "input.seed", "input.values",
-    "visualization.enabled", "metrics",
+    "parameters.pivot_strategy", "parameters.seed", "visualization.enabled", "metrics",
 }
 
 

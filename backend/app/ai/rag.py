@@ -16,8 +16,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import shutil
-import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol
@@ -117,11 +115,12 @@ class Index:
                 "FAISS 索引不存在，请先运行 knowledge/scripts/build_index.py 构建",
                 {"path": str(self.index_path)},
             )
-        # faiss C++ 文件 IO 在 Windows 中文路径下失败：复制至 ASCII 临时路径读取
-        with tempfile.TemporaryDirectory() as tmp:
-            tmp_path = Path(tmp) / "index.bin"
-            shutil.copyfile(str(self.index_path), str(tmp_path))
-            self.index = faiss.read_index(str(tmp_path))
+        # Python handles Unicode paths; native FAISS receives bytes, never a path.
+        # Windows TEMP may itself contain a Chinese username, so copying there
+        # does not make native file IO safe.
+        self.index = faiss.deserialize_index(
+            np.frombuffer(self.index_path.read_bytes(), dtype="uint8")
+        )
         meta_path = self.index_path.with_suffix(".meta.json")
         if not meta_path.exists():
             raise errors.AIError(errors.INDEX_MISSING, "索引元数据缺失", {"path": str(meta_path)})

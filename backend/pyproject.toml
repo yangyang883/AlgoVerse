@@ -17,6 +17,7 @@ dependencies = [
   "httpx>=0.24,<1",
   "numpy>=1.24,<3",
   "faiss-cpu>=1.7,<2",
+  "sentence-transformers==3.4.1",
 ]
 
 [project.optional-dependencies]

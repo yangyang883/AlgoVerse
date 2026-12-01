@@ -90,3 +90,28 @@ def test_hash_embedder_deterministic():
 
 def test_default_top_k():
     assert DEFAULT_TOP_K == 4
+
+
+def test_unicode_index_path_does_not_use_native_file_io(tmp_path, monkeypatch):
+    import faiss
+
+    directory = tmp_path / "中文用户名" / "算法知识库"
+    directory.mkdir(parents=True)
+    path = directory / "索引.bin"
+    path.write_bytes(INDEX_PATH.read_bytes())
+    path.with_suffix(".meta.json").write_bytes(INDEX_PATH.with_suffix(".meta.json").read_bytes())
+
+    original_read_index = faiss.read_index
+
+    def reject_native_path(reader, *args, **kwargs):
+        # deserialize_index legitimately calls read_index with a memory reader.
+        # Only filesystem access is unsafe on Windows Unicode paths.
+        assert isinstance(reader, faiss.VectorIOReader)
+        return original_read_index(reader, *args, **kwargs)
+
+    monkeypatch.setattr(faiss, "read_index", reject_native_path)
+    restored = load_index(path, use_real_bge=False)
+    answer = restored.search("快速排序最坏情况")
+    assert restored.index.ntotal == 40
+    assert answer.retrieved
+    assert answer.sources

@@ -31,7 +31,7 @@ class Visualization(StrictModel):
 
 class ExperimentConfig(StrictModel):
     schema_version: Literal["1.0"] = "1.0"
-    algorithm: Literal["bubble_sort"] = "bubble_sort"
+    algorithm: Literal["bubble_sort", "insertion_sort", "quick_sort", "merge_sort"] = "bubble_sort"
     mode: Literal["experiment"] = "experiment"
     input: ExperimentInput = Field(default_factory=ExperimentInput)
     parameters: dict[str, Any] = Field(default_factory=dict)
@@ -41,9 +41,16 @@ class ExperimentConfig(StrictModel):
     )
 
     @model_validator(mode="after")
-    def no_parameters_yet(self):
-        if self.parameters:
-            raise ValueError("bubble_sort does not accept parameters")
+    def validate_parameters(self):
+        if self.algorithm == "quick_sort":
+            if set(self.parameters) - {"pivot_strategy", "seed"}:
+                raise ValueError("quick_sort accepts only pivot_strategy and seed")
+            if self.parameters.get("pivot_strategy", "first") not in {"first", "random"}:
+                raise ValueError("pivot_strategy must be first or random")
+            if "seed" in self.parameters and type(self.parameters["seed"]) is not int:
+                raise ValueError("quick_sort seed must be an integer")
+        elif self.parameters:
+            raise ValueError(f"{self.algorithm} does not accept parameters")
         if self.visualization.enabled and self.input.size > 40:
             raise ValueError("visualization is limited to 40 items")
         return self

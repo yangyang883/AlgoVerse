@@ -42,7 +42,7 @@ def test_compare_rejects_missing_or_different_runs():
 def test_invalid_provider_config_includes_field_path():
     with TestClient(app) as client:
         app.state.parse_provider = lambda request: {
-            "config": {"algorithm": "quick_sort"}, "source": "mock",
+                "config": {"algorithm": "heap_sort"}, "source": "mock",
         }
         try:
             response = client.post("/api/v1/experiments/parse", json={"text": "sort"})
