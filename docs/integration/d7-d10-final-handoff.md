@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | 后端完整回归 | PASS | pytest 246 passed，2 条依赖弃用警告；Ruff 和 OpenAPI 契约通过 |
 | 前端 | PASS | Vitest 20 passed，typecheck 和 build 通过 |
-| 真实 Qwen | BLOCKED | 当前进程未配置 QWEN_API_KEY，尚未请求真实模型 |
+| 真实 Qwen | BLOCKED | 当前进程未配置 QWEN_API_KEY，本轮未调用外部 Qwen |
 | D7 Edge 浏览器闭环 | MOCK PASS | 解析替身；真实执行、13 条 SVG 轨迹事件、播放/暂停/继续/单步/重置、SQLite 回查；503 错误和请求 ID 可见 |
 | 四排序 | PASS | 真实 HTTP 上的冒泡、插入、快排、归并均得到 [1,3,5,8,9] |
 | D6 RAG 来源 | PASS | 真实 BGE/FAISS，HTTP 200；SORT-009、SORT-010、SORT-011、SORT-013 同时出现在正文和 sources，可在 knowledge/documents/sorting-knowledge.json 核查 |
@@ -62,16 +62,16 @@ Edge 证据使用解析 request_id `7f8280a7-338d-4971-bc95-9d81a7666a13`、运�
 
 ## Git
 
-已实际 fetch。远端 main 为 `9481f0a`，PR #14 head 为 `f1f359b`，PR #12 head 为 `c4c52a6`，PR #7 head 为 `7e8c657`。GitHub API 403 限流，开放或合并状态未核实。推送 dry-run 连接 GitHub 443 超时，远端 PR 尚未创建。
+12 月 1 日正式交付复跑使用集成代码 f1f69aaf150703d1812f00b51864ddf65cb0cc41，后端 246 项及前端 20 项通过。实时 GitHub 核验显示 main 为 9481f0a，成员 PR #14 为 860c4c0，#12 为 c4c52a6，#7 为 7e8c657，三个 PR 均为 open、未合并。#14 的新版增量尚未进入本轮已验收候选。四个交付分支均已推送并创建开放的 Draft PR。
 
 候选分支 `codex/d7-d10-integration` 的本轮提交为 `731039a`（AI 服务与 EXE 回归）、`47934f2`（前端接线）、`bb54663`（PR #12 增量测试）和 `44cd7c3`（待确认配置运行门禁）。D10 原独立提交为 `08b9083`，主线基线上的等效提交为 `8acc5b5`。
 
-| 本地 PR 分支 | 提交 | 目标分支 |
-| --- | --- | --- |
-| codex/d7-d10-backend-core | 8acc5b5 | main |
-| codex/d7-d10-ai-service | d6e5b7f | codex/d7-d10-backend-core |
-| codex/d7-d10-algorithm | 7d01500 | codex/d7-d10-backend-core |
-| codex/d7-d10-browser | 28a145b | codex/d7-d10-ai-service |
+| PR 分支 | 提交 | 目标分支 | GitHub |
+| --- | --- | --- | --- |
+| codex/d7-d10-backend-core | 8acc5b5 | main | [#19](https://github.com/yangyang883/AlgoVerse/pull/19) |
+| codex/d7-d10-ai-service | d6e5b7f | codex/d7-d10-backend-core | [#20](https://github.com/yangyang883/AlgoVerse/pull/20) |
+| codex/d7-d10-algorithm | 7d01500 | codex/d7-d10-backend-core | [#21](https://github.com/yangyang883/AlgoVerse/pull/21) |
+| codex/d7-d10-browser | 28a145b | codex/d7-d10-ai-service | [#22](https://github.com/yangyang883/AlgoVerse/pull/22) |
 
 AI 和算法分支当前含成员 PR 的增量，若原 PR 先进入 main，需要重新校对待提交范围。候选历史中没有新增凭据文件或 SQLite 数据库文件。D3/D7 已在 main 的提交未重复吸收。
 
@@ -86,3 +86,7 @@ npm --prefix frontend test
 npm --prefix frontend run typecheck
 npm --prefix frontend run build
 ```
+
+## 截图与剩余阻断
+
+组员 4 可参考 [主线桌面截图](../screenshots/d7-desktop.png) 和 [主线移动端截图](../screenshots/d7-mobile.png)。这两张图为历史界面截图。本轮未采集新的浏览器截图，当前候选的 Mock 浏览器以原始 HTTP、回放操作及 SQLite 回查 JSON 为证据。真实 Qwen 浏览器截图和真实模型请求响应需在安全配置凭据并取得本次外部调用授权后采集。
