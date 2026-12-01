@@ -121,3 +121,12 @@ def test_all_ten_samples_have_expectations():
     assert len(samples) == 10
     for s in samples:
         assert s["id"] and s["text"] and s["expected"]["status"]
+
+def test_sort_suggestion_prompt_matches_strict_tool_arguments():
+    from app.ai.prompts import build_parse_messages
+
+    system = build_parse_messages("sort some numbers")[0]["content"]
+    assert '"arguments": {"algorithm": "bubble_sort"}' in system
+    assert "arguments 只允许 algorithm" in system
+    assert "get_algorithm_capability" not in system
+    assert "tool_suggestions 可为空数组" in system
