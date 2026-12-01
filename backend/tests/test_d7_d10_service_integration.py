@@ -1,0 +1,59 @@
+import pytest
+from fastapi.testclient import TestClient
+
+from app.ai.planner import ParseOutcome
+from app.main import app
+from app.schemas.models import ExperimentConfig
+from app.services import ai_parse
+
+
+@pytest.mark.parametrize("enabled, expected_status", [(False, 200), (True, 422)])
+def test_exe_0005_keeps_sorting_and_animation_limits_separate(tmp_path, monkeypatch, enabled, expected_status):
+    monkeypatch.setenv("ALGOVERSE_DB_PATH", str(tmp_path / "runs.db"))
+    config = {"input": {"size": 100, "seed": 7}, "visualization": {"enabled": enabled}}
+    with TestClient(app) as client:
+        response = client.post("/api/v1/experiments/run", json=config)
+    assert response.status_code == expected_status
+    assert response.headers["X-Request-ID"] == response.json()["request_id"]
+    if enabled:
+        assert "disable visualization" in response.text
+    else:
+        result = response.json()["data"]
+        assert len(result["input"]) == 100
+        assert result["output"] == sorted(result["input"])
+        assert result["trace"] == []
+
+
+def test_model_proposal_requires_explicit_execution_and_report_uses_sqlite(tmp_path, monkeypatch):
+    monkeypatch.setenv("ALGOVERSE_DB_PATH", str(tmp_path / "runs.db"))
+    config = ExperimentConfig.model_validate({"algorithm": "quick_sort", "input": {"values": [8, 3, 5, 1, 9]}})
+    monkeypatch.setattr(ai_parse.planner, "parse", lambda *args, **kwargs: ParseOutcome(
+        status="ok", source="mock", config=config, tool_suggestions=[
+            {"tool": "run_registered_algorithm", "arguments": {"algorithm": "quick_sort"}},
+        ],
+    ))
+    with TestClient(app) as client:
+        parsed = client.post("/api/v1/experiments/parse", json={"text": "快速排序"}).json()["data"]
+        assert not (tmp_path / "runs.db").exists()
+        plan = {"session_id": parsed["session_id"], "calls": parsed["tool_proposals"]}
+        run = client.post("/api/v1/tools/execute", json=plan).json()["data"]["runs"][0]
+        assert run["output"] == [1, 3, 5, 8, 9]
+        report = client.get(f"/api/v1/experiments/{run['run_id']}/report")
+        assert report.json()["data"]["run"] == run
+        assert run["run_id"] in report.json()["data"]["explanation"]
+        assert client.get("/api/v1/experiments/missing/report").status_code == 404
+
+
+def test_local_revision_preview_leaves_session_config_unchanged():
+    with TestClient(app) as client:
+        session = client.post("/api/v1/conversations", json={"config": {}}).json()["data"]
+        sid = session["session_id"]
+        preview = client.post("/api/v1/experiments/parse", json={"text": "再把规模改成 30", "session_id": sid})
+        assert preview.status_code == 200
+        suggested = preview.json()["data"]
+        assert suggested["suggested_changes"] == {"input.size": 30}
+        assert suggested["config"] == session["last_config"]
+        revision = client.post(f"/api/v1/conversations/{sid}/revise", json={
+            "changes": suggested["suggested_changes"],
+        })
+        assert revision.json()["data"]["last_config"]["input"]["size"] == 30
