@@ -1,5 +1,7 @@
 import logging
+import platform
 from contextlib import asynccontextmanager
+from time import perf_counter
 from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException, Request
@@ -9,6 +11,7 @@ from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 
 from app.ai import errors as ai_errors
+from app.ai.prompts import PROMPT_VERSION
 from app.db.experiments import dispose_database, load_result, save_result
 from app.engine.registry import CAPABILITIES
 from app.schemas.models import (
@@ -33,6 +36,7 @@ from app.schemas.models import (
     ToolExecuteResult,
 )
 from app.services.ai_parse import PlannerFailure, parse_with_qwen
+from app.services.audit import record_event
 from app.services.chat import retrieve_knowledge
 from app.services.comparison import ComparisonConflict, ComparisonMissing, compare_persisted
 from app.services.conversation import (
@@ -74,9 +78,18 @@ def request_id(request: Request) -> str:
 
 @app.middleware("http")
 async def attach_request_id(request: Request, call_next):
-    request_id(request)
-    response = await call_next(request)
+    identifier = request_id(request)
+    started = perf_counter()
+    record_event(identifier, "request", "started")
+    try:
+        response = await call_next(request)
+    except Exception:
+        record_event(identifier, "response", "failed", error_code="INTERNAL_ERROR",
+                     duration_ms=round((perf_counter() - started) * 1000, 3))
+        raise
     response.headers["X-Request-ID"] = request.state.request_id
+    record_event(identifier, "response", "completed" if response.status_code < 400 else "failed",
+                 duration_ms=round((perf_counter() - started) * 1000, 3))
     return response
 
 
@@ -89,6 +102,7 @@ def error_response(request: Request, status: int, code: str, message: str, detai
 
 @app.exception_handler(RequestValidationError)
 async def validation_error(request: Request, exc: RequestValidationError):
+    record_event(request_id(request), "schema_validation", "failed", error_code="VALIDATION_ERROR")
     return error_response(request, 422, "VALIDATION_ERROR", "Invalid request",
                           {"errors": jsonable_encoder(exc.errors())})
 
@@ -135,21 +149,25 @@ async def run_config_conflict(request: Request, exc: RunConfigConflict):
 @app.exception_handler(PlannerFailure)
 async def planner_failure(request: Request, exc: PlannerFailure):
     logger.warning("request %s provider failed: %s", request_id(request), exc.provider_code)
+    record_event(request_id(request), "planner", "failed", error_code=exc.code)
     return error_response(request, exc.status, exc.code, exc.message)
 
 
 @app.exception_handler(ToolRejected)
 async def tool_rejected(request: Request, exc: ToolRejected):
+    record_event(request_id(request), "tool_validation", "rejected", error_code="TOOL_REJECTED")
     return error_response(request, 422, "TOOL_REJECTED", str(exc))
 
 
 @app.exception_handler(ToolConflict)
 async def tool_conflict(request: Request, exc: ToolConflict):
+    record_event(request_id(request), "tool_validation", "rejected", error_code="TOOL_CONFLICT")
     return error_response(request, 409, "TOOL_CONFLICT", str(exc))
 
 
 @app.exception_handler(ToolTimedOut)
 async def tool_timeout(request: Request, exc: ToolTimedOut):
+    record_event(request_id(request), "tool_execution", "timed_out", error_code="TOOL_TIMEOUT")
     return error_response(request, 504, "TOOL_TIMEOUT", str(exc))
 
 
@@ -160,6 +178,7 @@ async def tool_not_found(request: Request, exc: ToolNotFound):
 
 @app.exception_handler(ToolExecutionFailed)
 async def tool_execution_failed(request: Request, exc: ToolExecutionFailed):
+    record_event(request_id(request), "tool_execution", "failed", error_code="EXECUTION_FAILED")
     return error_response(request, 500, "EXECUTION_FAILED", str(exc))
 
 
@@ -217,18 +236,37 @@ def run(request: Request, config: ExperimentConfig):
     x_session_id = request.headers.get("X-Session-ID")
 
     def execute():
-        result = run_experiment(config)
-        save_result(result)
+        try:
+            result = run_experiment(config)
+        except Exception:
+            record_event(request_id(request), "execution", "failed", session_id=x_session_id,
+                         error_code="EXECUTION_FAILED", algorithm=config.algorithm)
+            raise
+        try:
+            save_result(result)
+        except Exception:
+            record_event(request_id(request), "persistence", "failed",
+                         session_id=x_session_id, error_code="STORAGE_FAILED",
+                         algorithm=config.algorithm, schema_version=config.schema_version)
+            raise
+        record_event(request_id(request), "persistence", "completed",
+                     session_id=x_session_id, run_id=result.run_id, algorithm=config.algorithm)
         return result
 
     result = conversations.execute_run(x_session_id, config, execute) if x_session_id else execute()
+    record_event(request_id(request), "execution", "completed" if result.validation.valid else "failed",
+                 session_id=x_session_id, run_id=result.run_id, algorithm=config.algorithm,
+                 error_code=None if result.validation.valid else "RESULT_VALIDATION_FAILED",
+                 algorithm_version=f"{config.algorithm}:v1", schema_version=config.schema_version,
+                 environment={"python": platform.python_version(), "system": platform.system(),
+                              "timer": "time.perf_counter", "execution_mode": "in_process"})
     return APIResponse(data=result, request_id=request_id(request))
 
 
 @app.post("/api/v1/tools/execute", response_model=APIResponse[ToolExecuteResult],
           responses=ERROR_RESPONSES)
 def execute_tool_plan(request: Request, body: ToolExecuteRequest):
-    runs = execute_tools(body)
+    runs = execute_tools(body, request_id(request))
     return APIResponse(data=ToolExecuteResult(runs=runs), request_id=request_id(request))
 
 
@@ -267,7 +305,12 @@ def chat(request: Request, body: ChatRequest):
         evidence = retrieve_knowledge(body.message)
     except ai_errors.AIError as exc:
         logger.warning("request %s knowledge retrieval failed: %s", request_id(request), exc.code)
+        record_event(request_id(request), "retrieval", "failed", session_id=body.session_id,
+                     error_code="MODEL_UNAVAILABLE")
         raise HTTPException(status_code=503, detail="Knowledge retrieval unavailable") from exc
+    versions = {item.get("version") for item in evidence.sources}
+    record_event(request_id(request), "retrieval", "completed", session_id=state.session_id,
+                 knowledge_version=next(iter(versions)) if len(versions) == 1 else None)
     return APIResponse(data=ChatResult(
         session_id=state.session_id, answer=evidence.answer,
         sources=[item["source_id"] for item in evidence.sources], state=state,
@@ -291,6 +334,10 @@ def parse(request: Request, body: ParseRequest):
     state = (conversations.accept_parse(body.session_id, parsed.config, body.confirmed_changes)
              if body.session_id else conversations.start(parsed.config))
     parsed = parsed.model_copy(update={"session_id": state.session_id, "config": state.last_config})
+    record_event(request_id(request), "planner", "completed", session_id=state.session_id,
+                 algorithm=state.current_algorithm,
+                 prompt_version=PROMPT_VERSION if parsed.source == "qwen" else None,
+                 schema_version=state.last_config.schema_version)
     return APIResponse(data=parsed, request_id=request_id(request))
 
 
@@ -306,6 +353,7 @@ def compare(request: Request, body: CompareRequest):
         raise
     if "mode" not in body.model_fields_set:
         result = CompareResult(runs=result.runs, same_input=result.same_input)
+    record_event(request_id(request), "comparison", "completed")
     return APIResponse(data=result, request_id=request_id(request))
 
 
@@ -315,6 +363,8 @@ def get_experiment(request: Request, run_id: str):
     result = load_result(run_id)
     if result is None:
         raise HTTPException(status_code=404, detail="Experiment not found")
+    record_event(request_id(request), "persistence_lookup", "completed", run_id=result.run_id,
+                 algorithm=result.config.algorithm)
     return APIResponse(data=result, request_id=request_id(request))
 
 
