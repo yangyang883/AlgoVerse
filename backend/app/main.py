@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 
 from app.ai import errors as ai_errors
+from app.ai.chat import from_rag_answer
 from app.ai.explanation import build_explanation
 from app.ai.prompts import PROMPT_VERSION
 from app.db.experiments import dispose_database, load_result, save_result
@@ -312,9 +313,10 @@ def chat(request: Request, body: ChatRequest):
     versions = {item.get("version") for item in evidence.sources}
     record_event(request_id(request), "retrieval", "completed", session_id=state.session_id,
                  knowledge_version=next(iter(versions)) if len(versions) == 1 else None)
+    cited = from_rag_answer(evidence)
     return APIResponse(data=ChatResult(
-        session_id=state.session_id, answer=evidence.answer,
-        sources=[item["source_id"] for item in evidence.sources], state=state,
+        session_id=state.session_id, answer=cited.answer,
+        sources=cited.source_ids, state=state,
     ), request_id=request_id(request))
 
 
@@ -332,9 +334,15 @@ def parse(request: Request, body: ParseRequest):
     except ValidationError as exc:
         return error_response(request, 422, "VALIDATION_ERROR", "Model returned invalid configuration",
                               {"errors": jsonable_encoder(exc.errors())})
+    if parsed.suggested_changes is not None and body.session_id:
+        return APIResponse(data=parsed.model_copy(update={"session_id": body.session_id}),
+                           request_id=request_id(request))
     state = (conversations.accept_parse(body.session_id, parsed.config, body.confirmed_changes)
              if body.session_id else conversations.start(parsed.config))
     parsed = parsed.model_copy(update={"session_id": state.session_id, "config": state.last_config})
+    parsed = parsed.model_copy(update={"tool_proposals": [
+        proposal for proposal in parsed.tool_proposals if proposal.config == state.last_config
+    ]})
     record_event(request_id(request), "planner", "completed", session_id=state.session_id,
                  algorithm=state.current_algorithm,
                  prompt_version=PROMPT_VERSION if parsed.source == "qwen" else None,

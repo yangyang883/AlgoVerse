@@ -18,6 +18,26 @@
       "title": "Requires Confirmation",
       "type": "boolean"
     },
+    "suggested_changes": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Suggested Changes"
+    },
+    "tool_proposals": {
+      "items": {
+        "$ref": "#/$defs/ToolProposal"
+      },
+      "title": "Tool Proposals",
+      "type": "array"
+    },
     "session_id": {
       "anyOf": [
         {
