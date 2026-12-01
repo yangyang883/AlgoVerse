@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 
 from app.ai import errors as ai_errors
+from app.ai.explanation import build_explanation
 from app.ai.prompts import PROMPT_VERSION
 from app.db.experiments import dispose_database, load_result, save_result
 from app.engine.registry import CAPABILITIES
@@ -370,4 +371,8 @@ def get_experiment(request: Request, run_id: str):
 
 @app.get("/api/v1/experiments/{run_id}/report", response_model=APIResponse[ReportResult])
 def get_report(request: Request, run_id: str):
-    return not_implemented(request)
+    result = get_experiment(request, run_id).data
+    report = build_explanation(result, environment={
+        "source": "See persisted execution metadata when comparing elapsed_ms",
+    }).to_report(result)
+    return APIResponse(data=report, request_id=request_id(request))
