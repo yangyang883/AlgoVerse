@@ -1,0 +1,101 @@
+{
+  "prompt_version": "parse-v1.1.0",
+  "status": "FAIL",
+  "sha": "52649aed80342a38f6f27e21f1bce785c3000b62",
+  "endpoint": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+  "model": "Not captured from the running process",
+  "audit": [
+    {
+      "timestamp": "2026-12-01T14:17:43.707832+08:00",
+      "request_id": "c413bd64-a004-4a92-b4e3-3ddc922e9b69",
+      "stage": "request",
+      "status": "started",
+      "error_code": null,
+      "run_id": null
+    },
+    {
+      "timestamp": "2026-12-01T14:17:51.874537+08:00",
+      "request_id": "c413bd64-a004-4a92-b4e3-3ddc922e9b69",
+      "stage": "planner",
+      "status": "failed",
+      "error_code": "VALIDATION_ERROR",
+      "run_id": null
+    },
+    {
+      "timestamp": "2026-12-01T14:17:51.883045+08:00",
+      "request_id": "c413bd64-a004-4a92-b4e3-3ddc922e9b69",
+      "stage": "response",
+      "status": "failed",
+      "error_code": null,
+      "run_id": null
+    },
+    {
+      "timestamp": "2026-12-01T14:18:16.98115+08:00",
+      "request_id": "677c5ae0-de6f-4477-a3ce-9adefcf12c2a",
+      "stage": "request",
+      "status": "started",
+      "error_code": null,
+      "run_id": null
+    },
+    {
+      "timestamp": "2026-12-01T14:18:23.929813+08:00",
+      "request_id": "677c5ae0-de6f-4477-a3ce-9adefcf12c2a",
+      "stage": "planner",
+      "status": "failed",
+      "error_code": "VALIDATION_ERROR",
+      "run_id": null
+    },
+    {
+      "timestamp": "2026-12-01T14:18:23.934969+08:00",
+      "request_id": "677c5ae0-de6f-4477-a3ce-9adefcf12c2a",
+      "stage": "response",
+      "status": "failed",
+      "error_code": null,
+      "run_id": null
+    },
+    {
+      "timestamp": "2026-12-01T14:26:47.730665+08:00",
+      "request_id": "90d0711b-a8a5-4bed-8a1a-835ade1fe3bf",
+      "stage": "request",
+      "status": "started",
+      "error_code": null,
+      "run_id": null
+    },
+    {
+      "timestamp": "2026-12-01T14:26:54.926012+08:00",
+      "request_id": "90d0711b-a8a5-4bed-8a1a-835ade1fe3bf",
+      "stage": "planner",
+      "status": "failed",
+      "error_code": "VALIDATION_ERROR",
+      "run_id": null
+    },
+    {
+      "timestamp": "2026-12-01T14:26:54.942437+08:00",
+      "request_id": "90d0711b-a8a5-4bed-8a1a-835ade1fe3bf",
+      "stage": "response",
+      "status": "failed",
+      "error_code": null,
+      "run_id": null
+    }
+  ],
+  "input": "请用冒泡排序把3、1、2从小到大排序。",
+  "prompt_source": "backend/app/ai/prompts.py",
+  "browser": "Microsoft Edge",
+  "attempts": [
+    {
+      "error_code": "VALIDATION_ERROR",
+      "request_id": "c413bd64-a004-4a92-b4e3-3ddc922e9b69",
+      "http_status": 422
+    },
+    {
+      "error_code": "VALIDATION_ERROR",
+      "request_id": "677c5ae0-de6f-4477-a3ce-9adefcf12c2a",
+      "http_status": 422
+    },
+    {
+      "http_status": 422,
+      "error_code": "VALIDATION_ERROR",
+      "request_id": "90d0711b-a8a5-4bed-8a1a-835ade1fe3bf"
+    }
+  ]
+}

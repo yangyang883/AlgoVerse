@@ -1,0 +1,756 @@
+{
+  "status": "REAL QWEN PASS",
+  "sha": "9b5c56f8094b49b47aeef9936c734da6eae529da",
+  "model": "qwen-flash",
+  "time": "2026-12-01T06:43:31.544Z",
+  "input": "请用冒泡排序把3、1、2从小到大排序。",
+  "endpoint": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+  "prompt_version": "parse-v1.1.1",
+  "prompt_source": "backend/app/ai/prompts.py",
+  "parsed": {
+    "data": {
+      "config": {
+        "schema_version": "1.0",
+        "algorithm": "bubble_sort",
+        "mode": "experiment",
+        "input": {
+          "size": 3,
+          "distribution": "random",
+          "seed": 42,
+          "values": [
+            3,
+            1,
+            2
+          ]
+        },
+        "parameters": {},
+        "visualization": {
+          "enabled": true
+        },
+        "metrics": [
+          "comparisons",
+          "swaps",
+          "elapsed_ms"
+        ]
+      },
+      "source": "qwen",
+      "requires_confirmation": true,
+      "suggested_changes": null,
+      "tool_proposals": [
+        {
+          "tool_name": "run_experiment",
+          "config": {
+            "schema_version": "1.0",
+            "algorithm": "bubble_sort",
+            "mode": "experiment",
+            "input": {
+              "size": 3,
+              "distribution": "random",
+              "seed": 42,
+              "values": [
+                3,
+                1,
+                2
+              ]
+            },
+            "parameters": {},
+            "visualization": {
+              "enabled": true
+            },
+            "metrics": [
+              "comparisons",
+              "swaps",
+              "elapsed_ms"
+            ]
+          },
+          "run_id": null
+        }
+      ],
+      "session_id": "707b46f0-fb57-422e-8e0d-d628c181cfcf"
+    },
+    "error": null,
+    "request_id": "eef40d90-d2de-40e7-9523-89ec3a3ede6f"
+  },
+  "run": {
+    "data": {
+      "run_id": "8dcd62b4-2cee-44c5-9179-f310ab478c41",
+      "status": "completed",
+      "config": {
+        "schema_version": "1.0",
+        "algorithm": "bubble_sort",
+        "mode": "experiment",
+        "input": {
+          "size": 3,
+          "distribution": "random",
+          "seed": 42,
+          "values": [
+            3,
+            1,
+            2
+          ]
+        },
+        "parameters": {},
+        "visualization": {
+          "enabled": true
+        },
+        "metrics": [
+          "comparisons",
+          "swaps",
+          "elapsed_ms"
+        ]
+      },
+      "input": [
+        3,
+        1,
+        2
+      ],
+      "output": [
+        1,
+        2,
+        3
+      ],
+      "metrics": {
+        "comparisons": 3,
+        "swaps": 2,
+        "writes": 0,
+        "max_recursion_depth": 0,
+        "elapsed_ms": 0.031399999997461236
+      },
+      "validation": {
+        "valid": true,
+        "reason": null
+      },
+      "trace": [
+        {
+          "step": 1,
+          "type": "initial",
+          "indices": [],
+          "array": [
+            3,
+            1,
+            2
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 2,
+          "type": "compare",
+          "indices": [
+            0,
+            1
+          ],
+          "array": [
+            3,
+            1,
+            2
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 3,
+          "type": "swap",
+          "indices": [
+            0,
+            1
+          ],
+          "array": [
+            1,
+            3,
+            2
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 4,
+          "type": "compare",
+          "indices": [
+            1,
+            2
+          ],
+          "array": [
+            1,
+            3,
+            2
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 5,
+          "type": "swap",
+          "indices": [
+            1,
+            2
+          ],
+          "array": [
+            1,
+            2,
+            3
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 6,
+          "type": "compare",
+          "indices": [
+            0,
+            1
+          ],
+          "array": [
+            1,
+            2,
+            3
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 7,
+          "type": "complete",
+          "indices": [],
+          "array": [
+            1,
+            2,
+            3
+          ],
+          "metadata": {}
+        }
+      ],
+      "trace_truncated": false,
+      "created_at": "2026-12-01T06:43:34.618218Z"
+    },
+    "error": null,
+    "request_id": "0ecc3c70-5738-4e12-9811-04b65c755ee2"
+  },
+  "lookup": {
+    "data": {
+      "run_id": "8dcd62b4-2cee-44c5-9179-f310ab478c41",
+      "status": "completed",
+      "config": {
+        "schema_version": "1.0",
+        "algorithm": "bubble_sort",
+        "mode": "experiment",
+        "input": {
+          "size": 3,
+          "distribution": "random",
+          "seed": 42,
+          "values": [
+            3,
+            1,
+            2
+          ]
+        },
+        "parameters": {},
+        "visualization": {
+          "enabled": true
+        },
+        "metrics": [
+          "comparisons",
+          "swaps",
+          "elapsed_ms"
+        ]
+      },
+      "input": [
+        3,
+        1,
+        2
+      ],
+      "output": [
+        1,
+        2,
+        3
+      ],
+      "metrics": {
+        "comparisons": 3,
+        "swaps": 2,
+        "writes": 0,
+        "max_recursion_depth": 0,
+        "elapsed_ms": 0.031399999997461236
+      },
+      "validation": {
+        "valid": true,
+        "reason": null
+      },
+      "trace": [
+        {
+          "step": 1,
+          "type": "initial",
+          "indices": [],
+          "array": [
+            3,
+            1,
+            2
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 2,
+          "type": "compare",
+          "indices": [
+            0,
+            1
+          ],
+          "array": [
+            3,
+            1,
+            2
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 3,
+          "type": "swap",
+          "indices": [
+            0,
+            1
+          ],
+          "array": [
+            1,
+            3,
+            2
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 4,
+          "type": "compare",
+          "indices": [
+            1,
+            2
+          ],
+          "array": [
+            1,
+            3,
+            2
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 5,
+          "type": "swap",
+          "indices": [
+            1,
+            2
+          ],
+          "array": [
+            1,
+            2,
+            3
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 6,
+          "type": "compare",
+          "indices": [
+            0,
+            1
+          ],
+          "array": [
+            1,
+            2,
+            3
+          ],
+          "metadata": {}
+        },
+        {
+          "step": 7,
+          "type": "complete",
+          "indices": [],
+          "array": [
+            1,
+            2,
+            3
+          ],
+          "metadata": {}
+        }
+      ],
+      "trace_truncated": false,
+      "created_at": "2026-12-01T06:43:34.618218Z"
+    },
+    "error": null,
+    "request_id": "36a05105-8acd-435f-99bc-11996b1b9da5"
+  },
+  "report": {
+    "data": {
+      "run": {
+        "run_id": "8dcd62b4-2cee-44c5-9179-f310ab478c41",
+        "status": "completed",
+        "config": {
+          "schema_version": "1.0",
+          "algorithm": "bubble_sort",
+          "mode": "experiment",
+          "input": {
+            "size": 3,
+            "distribution": "random",
+            "seed": 42,
+            "values": [
+              3,
+              1,
+              2
+            ]
+          },
+          "parameters": {},
+          "visualization": {
+            "enabled": true
+          },
+          "metrics": [
+            "comparisons",
+            "swaps",
+            "elapsed_ms"
+          ]
+        },
+        "input": [
+          3,
+          1,
+          2
+        ],
+        "output": [
+          1,
+          2,
+          3
+        ],
+        "metrics": {
+          "comparisons": 3,
+          "swaps": 2,
+          "writes": 0,
+          "max_recursion_depth": 0,
+          "elapsed_ms": 0.031399999997461236
+        },
+        "validation": {
+          "valid": true,
+          "reason": null
+        },
+        "trace": [
+          {
+            "step": 1,
+            "type": "initial",
+            "indices": [],
+            "array": [
+              3,
+              1,
+              2
+            ],
+            "metadata": {}
+          },
+          {
+            "step": 2,
+            "type": "compare",
+            "indices": [
+              0,
+              1
+            ],
+            "array": [
+              3,
+              1,
+              2
+            ],
+            "metadata": {}
+          },
+          {
+            "step": 3,
+            "type": "swap",
+            "indices": [
+              0,
+              1
+            ],
+            "array": [
+              1,
+              3,
+              2
+            ],
+            "metadata": {}
+          },
+          {
+            "step": 4,
+            "type": "compare",
+            "indices": [
+              1,
+              2
+            ],
+            "array": [
+              1,
+              3,
+              2
+            ],
+            "metadata": {}
+          },
+          {
+            "step": 5,
+            "type": "swap",
+            "indices": [
+              1,
+              2
+            ],
+            "array": [
+              1,
+              2,
+              3
+            ],
+            "metadata": {}
+          },
+          {
+            "step": 6,
+            "type": "compare",
+            "indices": [
+              0,
+              1
+            ],
+            "array": [
+              1,
+              2,
+              3
+            ],
+            "metadata": {}
+          },
+          {
+            "step": 7,
+            "type": "complete",
+            "indices": [],
+            "array": [
+              1,
+              2,
+              3
+            ],
+            "metadata": {}
+          }
+        ],
+        "trace_truncated": false,
+        "created_at": "2026-12-01T06:43:34.618218Z"
+      },
+      "explanation": "run_id=8dcd62b4-2cee-44c5-9179-f310ab478c41 使用 bubble_sort 处理 3 项输入。\n执行器输出：[1、2、3] 共 3 项。\n执行器上报指标：comparisons=3.0、swaps=2.0、writes=0.0、max_recursion_depth=0.0、elapsed_ms=0.031399999997461236。\n结果校验：valid=True。\n不确定性：指标只引用执行器上报字段，未由模型推断比较次数或耗时。；elapsed_ms 仅计本机 perf_counter 的核心排序循环，环境变化时不作横向基准。\n计时环境：source=See persisted execution metadata when comparing elapsed_ms。",
+      "limitations": [
+        "指标只引用执行器上报字段，未由模型推断比较次数或耗时。",
+        "elapsed_ms 仅计本机 perf_counter 的核心排序循环，环境变化时不作横向基准。"
+      ]
+    },
+    "error": null,
+    "request_id": "d94b0da3-d0ed-4572-a02b-95367f316590"
+  },
+  "audit": [
+    {
+      "timestamp": "2026-12-01T06:43:31.738079+00:00",
+      "request_id": "eef40d90-d2de-40e7-9523-89ec3a3ede6f",
+      "session_id": null,
+      "run_id": null,
+      "stage": "request",
+      "status": "started",
+      "error_code": null,
+      "algorithm": null,
+      "model_version": null,
+      "prompt_version": null,
+      "knowledge_version": null,
+      "algorithm_version": null,
+      "schema_version": null,
+      "environment": null,
+      "duration_ms": null
+    },
+    {
+      "timestamp": "2026-12-01T06:43:34.296990+00:00",
+      "request_id": "eef40d90-d2de-40e7-9523-89ec3a3ede6f",
+      "session_id": "707b46f0-fb57-422e-8e0d-d628c181cfcf",
+      "run_id": null,
+      "stage": "planner",
+      "status": "completed",
+      "error_code": null,
+      "algorithm": "bubble_sort",
+      "model_version": null,
+      "prompt_version": "parse-v1.1.1",
+      "knowledge_version": null,
+      "algorithm_version": null,
+      "schema_version": "1.0",
+      "environment": null,
+      "duration_ms": null
+    },
+    {
+      "timestamp": "2026-12-01T06:43:34.307972+00:00",
+      "request_id": "eef40d90-d2de-40e7-9523-89ec3a3ede6f",
+      "session_id": null,
+      "run_id": null,
+      "stage": "response",
+      "status": "completed",
+      "error_code": null,
+      "algorithm": null,
+      "model_version": null,
+      "prompt_version": null,
+      "knowledge_version": null,
+      "algorithm_version": null,
+      "schema_version": null,
+      "environment": null,
+      "duration_ms": 2569.925
+    },
+    {
+      "timestamp": "2026-12-01T06:43:34.605202+00:00",
+      "request_id": "0ecc3c70-5738-4e12-9811-04b65c755ee2",
+      "session_id": null,
+      "run_id": null,
+      "stage": "request",
+      "status": "started",
+      "error_code": null,
+      "algorithm": null,
+      "model_version": null,
+      "prompt_version": null,
+      "knowledge_version": null,
+      "algorithm_version": null,
+      "schema_version": null,
+      "environment": null,
+      "duration_ms": null
+    },
+    {
+      "timestamp": "2026-12-01T06:43:34.929423+00:00",
+      "request_id": "0ecc3c70-5738-4e12-9811-04b65c755ee2",
+      "session_id": "707b46f0-fb57-422e-8e0d-d628c181cfcf",
+      "run_id": "8dcd62b4-2cee-44c5-9179-f310ab478c41",
+      "stage": "persistence",
+      "status": "completed",
+      "error_code": null,
+      "algorithm": "bubble_sort",
+      "model_version": null,
+      "prompt_version": null,
+      "knowledge_version": null,
+      "algorithm_version": null,
+      "schema_version": null,
+      "environment": null,
+      "duration_ms": null
+    },
+    {
+      "timestamp": "2026-12-01T06:43:34.936430+00:00",
+      "request_id": "0ecc3c70-5738-4e12-9811-04b65c755ee2",
+      "session_id": "707b46f0-fb57-422e-8e0d-d628c181cfcf",
+      "run_id": "8dcd62b4-2cee-44c5-9179-f310ab478c41",
+      "stage": "execution",
+      "status": "completed",
+      "error_code": null,
+      "algorithm": "bubble_sort",
+      "model_version": null,
+      "prompt_version": null,
+      "knowledge_version": null,
+      "algorithm_version": "bubble_sort:v1",
+      "schema_version": "1.0",
+      "environment": {
+        "python": "3.9.13",
+        "system": "Windows",
+        "timer": "time.perf_counter",
+        "execution_mode": "in_process"
+      },
+      "duration_ms": null
+    },
+    {
+      "timestamp": "2026-12-01T06:43:34.946613+00:00",
+      "request_id": "0ecc3c70-5738-4e12-9811-04b65c755ee2",
+      "session_id": null,
+      "run_id": null,
+      "stage": "response",
+      "status": "completed",
+      "error_code": null,
+      "algorithm": null,
+      "model_version": null,
+      "prompt_version": null,
+      "knowledge_version": null,
+      "algorithm_version": null,
+      "schema_version": null,
+      "environment": null,
+      "duration_ms": 341.717
+    },
+    {
+      "timestamp": "2026-12-01T06:43:35.315382+00:00",
+      "request_id": "36a05105-8acd-435f-99bc-11996b1b9da5",
+      "session_id": null,
+      "run_id": null,
+      "stage": "request",
+      "status": "started",
+      "error_code": null,
+      "algorithm": null,
+      "model_version": null,
+      "prompt_version": null,
+      "knowledge_version": null,
+      "algorithm_version": null,
+      "schema_version": null,
+      "environment": null,
+      "duration_ms": null
+    },
+    {
+      "timestamp": "2026-12-01T06:43:35.340988+00:00",
+      "request_id": "36a05105-8acd-435f-99bc-11996b1b9da5",
+      "session_id": null,
+      "run_id": "8dcd62b4-2cee-44c5-9179-f310ab478c41",
+      "stage": "persistence_lookup",
+      "status": "completed",
+      "error_code": null,
+      "algorithm": "bubble_sort",
+      "model_version": null,
+      "prompt_version": null,
+      "knowledge_version": null,
+      "algorithm_version": null,
+      "schema_version": null,
+      "environment": null,
+      "duration_ms": null
+    },
+    {
+      "timestamp": "2026-12-01T06:43:35.352259+00:00",
+      "request_id": "36a05105-8acd-435f-99bc-11996b1b9da5",
+      "session_id": null,
+      "run_id": null,
+      "stage": "response",
+      "status": "completed",
+      "error_code": null,
+      "algorithm": null,
+      "model_version": null,
+      "prompt_version": null,
+      "knowledge_version": null,
+      "algorithm_version": null,
+      "schema_version": null,
+      "environment": null,
+      "duration_ms": 36.735
+    },
+    {
+      "timestamp": "2026-12-01T06:43:35.412018+00:00",
+      "request_id": "d94b0da3-d0ed-4572-a02b-95367f316590",
+      "session_id": null,
+      "run_id": null,
+      "stage": "request",
+      "status": "started",
+      "error_code": null,
+      "algorithm": null,
+      "model_version": null,
+      "prompt_version": null,
+      "knowledge_version": null,
+      "algorithm_version": null,
+      "schema_version": null,
+      "environment": null,
+      "duration_ms": null
+    },
+    {
+      "timestamp": "2026-12-01T06:43:35.426864+00:00",
+      "request_id": "d94b0da3-d0ed-4572-a02b-95367f316590",
+      "session_id": null,
+      "run_id": "8dcd62b4-2cee-44c5-9179-f310ab478c41",
+      "stage": "persistence_lookup",
+      "status": "completed",
+      "error_code": null,
+      "algorithm": "bubble_sort",
+      "model_version": null,
+      "prompt_version": null,
+      "knowledge_version": null,
+      "algorithm_version": null,
+      "schema_version": null,
+      "environment": null,
+      "duration_ms": null
+    },
+    {
+      "timestamp": "2026-12-01T06:43:35.434714+00:00",
+      "request_id": "d94b0da3-d0ed-4572-a02b-95367f316590",
+      "session_id": null,
+      "run_id": null,
+      "stage": "response",
+      "status": "completed",
+      "error_code": null,
+      "algorithm": null,
+      "model_version": null,
+      "prompt_version": null,
+      "knowledge_version": null,
+      "algorithm_version": null,
+      "schema_version": null,
+      "environment": null,
+      "duration_ms": 22.811
+    }
+  ]
+}
