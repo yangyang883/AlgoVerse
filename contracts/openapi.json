@@ -2374,6 +2374,14 @@
               }
             ],
             "title": "Session Id"
+          },
+          "tool_suggestions": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Tool Suggestions"
           }
         },
         "additionalProperties": false,
@@ -2413,6 +2421,14 @@
               }
             ],
             "title": "Session Id"
+          },
+          "tool_suggestions": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Tool Suggestions"
           }
         },
         "additionalProperties": false,

@@ -9,6 +9,8 @@ from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 
 from app.ai import errors as ai_errors
+from app.ai.chat import from_rag_answer
+from app.ai.explanation import build_explanation
 from app.db.experiments import dispose_database, load_result, save_result
 from app.engine.registry import CAPABILITIES
 from app.schemas.models import (
@@ -215,9 +217,14 @@ def chat(request: Request, body: ChatRequest):
     except ai_errors.AIError as exc:
         logger.warning("request %s knowledge retrieval failed: %s", request_id(request), exc.code)
         raise HTTPException(status_code=503, detail="Knowledge retrieval unavailable") from exc
+    answer = from_rag_answer(evidence)
+    if answer.failure_kind != "none":
+        logger.warning(
+            "request %s chat answer failure_kind=%s", request_id(request), answer.failure_kind
+        )
     return APIResponse(data=ChatResult(
-        session_id=state.session_id, answer=evidence.answer,
-        sources=[item["source_id"] for item in evidence.sources], state=state,
+        session_id=state.session_id, answer=answer.answer,
+        sources=list(answer.source_ids), state=state,
     ), request_id=request_id(request))
 
 
@@ -263,4 +270,8 @@ def get_experiment(request: Request, run_id: str):
 
 @app.get("/api/v1/experiments/{run_id}/report", response_model=APIResponse[ReportResult])
 def get_report(request: Request, run_id: str):
-    return not_implemented(request)
+    result = load_result(run_id)
+    if result is None:
+        raise HTTPException(status_code=404, detail="Experiment not found")
+    return APIResponse(data=build_explanation(result).to_report(result),
+                       request_id=request_id(request))

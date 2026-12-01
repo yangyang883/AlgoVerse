@@ -1,0 +1,4 @@
+{"timestamp": "2026-12-01T04:41:31.680901+00:00", "source": "qwen", "request_id": "d7eff401-ebeb-4851-abff-e8edf7f005eb", "model": "qwen-flash", "latency_ms": 2663.88, "error_code": null}
+{"timestamp": "2026-12-01T04:41:33.804911+00:00", "source": "qwen", "request_id": "d7eff401-ebeb-4851-abff-e8edf7f005eb", "model": "qwen-flash", "latency_ms": 2119.54, "error_code": null}
+{"timestamp": "2026-12-01T04:44:12.689599+00:00", "source": "qwen", "request_id": "c78f62e6-e9aa-4173-8396-7ac2825be35a", "model": "qwen-flash", "latency_ms": 2965.18, "error_code": null}
+{"timestamp": "2026-12-01T04:44:48.800249+00:00", "source": "qwen", "request_id": "a3fe6ec3-bbab-4036-9e99-0e50b5dfc10c", "model": "qwen-flash", "latency_ms": 3074.68, "error_code": null}

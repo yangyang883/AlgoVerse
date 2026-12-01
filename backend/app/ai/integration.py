@@ -21,18 +21,21 @@
                        不虚构字段路径；details 中不写假 loc。
 
 成功时返回 dict，字段严格限于契约 ParseResult：
-    config / source / requires_confirmation
-（session_id 由组员3路由用 conversations 状态回填，AI 不自行生成会话。）
+    config / source / requires_confirmation / tool_suggestions
+tool_suggestions 仅为白名单内的“建议”，不执行任何工具；实际执行仍必须走
+/api/v1/experiments/run 并由后端重新校验 config。session_id 由组员3路由回填。
 """
 from __future__ import annotations
 
+import json
+import logging
 from typing import Any, Callable
 
 from fastapi import HTTPException
 from pydantic import ValidationError
 from pydantic_core import PydanticCustomError
 
-from app.ai import errors
+from app.ai import errors, policy, tools
 from app.ai.planner import ParseOutcome, parse
 from app.ai.provider import (
     QwenProvider,
@@ -41,6 +44,8 @@ from app.ai.provider import (
 )
 
 ModelFn = Callable[[Any, str, str], str]
+
+logger = logging.getLogger(__name__)
 
 TIMEOUT_CODES = frozenset({errors.REQUEST_TIMEOUT})
 CONNECTION_CODES = frozenset({errors.HTTP_ERROR, errors.NO_CREDENTIAL})
@@ -94,12 +99,34 @@ def raise_for_outcome(outcome: ParseOutcome) -> None:
     raise _as_validation_error(outcome)
 
 
+def _sanitize_model_output(raw: str, request_id: str) -> str:
+    """在 Planner 严格校验前，丢弃模型输出里的未授权工具建议。"""
+    try:
+        parsed = json.loads(raw)
+    except (TypeError, ValueError):
+        return raw
+    if not isinstance(parsed, dict):
+        return raw
+    items = parsed.get("tool_suggestions")
+    if not isinstance(items, list):
+        return raw
+    kept = [item.to_dict() for item in tools.filter_suggestions(items)]
+    if len(kept) != len(items):
+        logger.warning(
+            "request %s dropped %d uncontrolled tool suggestion(s)",
+            request_id,
+            len(items) - len(kept),
+        )
+    parsed["tool_suggestions"] = kept
+    return json.dumps(parsed, ensure_ascii=False)
+
+
 def make_parse_provider(
     *,
     source: str = "qwen",
     call_model: ModelFn | None = None,
     transcript_path: str | None = None,
-    max_repair: int = 1,
+    max_repair: int = policy.MAX_SCHEMA_REPAIRS,
 ) -> Callable[[Any], dict[str, Any]]:
     """生成可注入 ``app.state.parse_provider`` 的 callable。
 
@@ -134,6 +161,10 @@ def make_parse_provider(
                     )
                 return resp.content
 
+        model_fn = fn
+        def fn(messages, src, request_id):
+            return _sanitize_model_output(model_fn(messages, src, request_id), request_id)
+
         try:
             outcome = parse(
                 body.text,
@@ -151,6 +182,7 @@ def make_parse_provider(
                 "config": outcome.config.model_dump(mode="json"),
                 "source": outcome.source,
                 "requires_confirmation": True,
+                "tool_suggestions": list(outcome.tool_suggestions),
             }
         raise_for_outcome(outcome)
         raise AssertionError("raise_for_outcome must raise for non-ok outcome")  # pragma: no cover

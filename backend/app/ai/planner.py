@@ -16,7 +16,7 @@ from typing import Any, Callable
 
 from pydantic import ValidationError
 
-from app.ai import errors
+from app.ai import errors, tools
 from app.ai.prompts import (
     PROMPT_VERSION,
     build_parse_messages,
@@ -63,7 +63,12 @@ class ParseOutcome:
 
         if self.status != "ok" or self.config is None:
             raise ValueError("只有 status=ok 且 config 存在时才能转换")
-        return ParseResult(config=self.config, source=self.source, requires_confirmation=True)
+        return ParseResult(
+            config=self.config,
+            source=self.source,
+            requires_confirmation=True,
+            tool_suggestions=list(self.tool_suggestions),
+        )
 
 
 def _known_algorithms() -> dict[str, Any]:
@@ -88,14 +93,8 @@ def _validate_model_json(parsed: dict[str, Any]) -> ParseOutcome:
     suggestions = parsed.get("tool_suggestions", [])
     if not isinstance(suggestions, list):
         raise errors.AIError(errors.TOOL_ARGUMENTS_INVALID, "tool_suggestions 必须是数组", {})
-    whitelist = {
-        "search_knowledge", "get_algorithm_capability", "generate_dataset",
-        "run_registered_algorithm", "validate_result", "compare_runs",
-        "summarize_experiment",
-    }
-    for item in suggestions:
-        if not isinstance(item, dict) or item.get("tool") not in whitelist:
-            raise errors.AIError(errors.UNKNOWN_TOOL, "建议了白名单外的工具", {"tool": str(item)})
+    # D08：白名单与参数校验收敛到 app.ai.tools，planner 只保留契约形态。
+    suggestions = [item.to_dict() for item in tools.validate_suggestions(suggestions)]
 
     if status in ("needs_clarification", "error"):
         return ParseOutcome(

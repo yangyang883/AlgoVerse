@@ -133,6 +133,19 @@ class ParseResult(StrictModel):
     source: Literal["qwen", "manual", "mock"]
     requires_confirmation: bool = True
     session_id: Optional[str] = None
+    tool_suggestions: list[dict[str, Any]] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def validate_tool_suggestions(self):
+        """工具建议只做白名单校验，不构成执行授权。"""
+        from app.ai.tools import validate_suggestions
+
+        try:
+            validated = [item.to_dict() for item in validate_suggestions(self.tool_suggestions)]
+        except Exception as exc:  # AIError -> Pydantic ValidationError -> 422
+            raise ValueError(str(exc)) from exc
+        self.tool_suggestions = validated
+        return self
 
 
 class ChatRequest(StrictModel):

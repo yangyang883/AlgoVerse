@@ -29,6 +29,14 @@
       ],
       "default": null,
       "title": "Session Id"
+    },
+    "tool_suggestions": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Tool Suggestions",
+      "type": "array"
     }
   },
   "required": [

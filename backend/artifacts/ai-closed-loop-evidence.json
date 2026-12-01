@@ -1,0 +1,693 @@
+{
+  "generated_at": "2026-12-01T04:44:45.519458+00:00",
+  "mode": "REAL QWEN + RAG + CONTROLLED TOOLS + EXECUTION EVIDENCE",
+  "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+  "model": "qwen-flash",
+  "prompt_version": "parse-v1.1.0",
+  "knowledge_version": "kb-v1.0.0",
+  "tool_whitelist": [
+    "search_knowledge",
+    "get_algorithm_capability",
+    "generate_dataset",
+    "run_registered_algorithm",
+    "validate_result",
+    "compare_runs",
+    "summarize_experiment"
+  ],
+  "steps": [
+    {
+      "method": "GET",
+      "path": "/api/v1/health",
+      "request": null,
+      "request_headers": {},
+      "status_code": 200,
+      "x_request_id": "43ab31a3-cd8c-40b0-8108-5c62c92b5380",
+      "response": {
+        "data": {
+          "status": "ok"
+        },
+        "error": null,
+        "request_id": "43ab31a3-cd8c-40b0-8108-5c62c92b5380"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/experiments/parse",
+      "request": {
+        "text": "请用冒泡排序把3、1、2从小到大排序"
+      },
+      "request_headers": {},
+      "status_code": 200,
+      "x_request_id": "5a04c723-f9a7-4d3d-95a8-dc1a9a2a1516",
+      "response": {
+        "data": {
+          "config": {
+            "schema_version": "1.0",
+            "algorithm": "bubble_sort",
+            "mode": "experiment",
+            "input": {
+              "size": 3,
+              "distribution": "random",
+              "seed": 42,
+              "values": [
+                3,
+                1,
+                2
+              ]
+            },
+            "parameters": {},
+            "visualization": {
+              "enabled": true
+            },
+            "metrics": [
+              "comparisons",
+              "swaps",
+              "elapsed_ms"
+            ]
+          },
+          "source": "qwen",
+          "requires_confirmation": true,
+          "session_id": "1df515f2-5607-4bf7-82d6-6ebc49a68b26",
+          "tool_suggestions": [
+            {
+              "tool": "get_algorithm_capability",
+              "arguments": {
+                "algorithm": "bubble_sort"
+              },
+              "reason": "确认冒泡排序支持当前配置"
+            },
+            {
+              "tool": "generate_dataset",
+              "arguments": {
+                "size": 3,
+                "distribution": "random",
+                "seed": 42
+              },
+              "reason": "生成测试数据集以验证排序结果"
+            }
+          ]
+        },
+        "error": null,
+        "request_id": "5a04c723-f9a7-4d3d-95a8-dc1a9a2a1516"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/experiments/run",
+      "request": {
+        "schema_version": "1.0",
+        "algorithm": "bubble_sort",
+        "mode": "experiment",
+        "input": {
+          "size": 3,
+          "distribution": "random",
+          "seed": 42,
+          "values": [
+            3,
+            1,
+            2
+          ]
+        },
+        "parameters": {},
+        "visualization": {
+          "enabled": true
+        },
+        "metrics": [
+          "comparisons",
+          "swaps",
+          "elapsed_ms"
+        ]
+      },
+      "request_headers": {
+        "X-Session-ID": "1df515f2-5607-4bf7-82d6-6ebc49a68b26"
+      },
+      "status_code": 200,
+      "x_request_id": "21934014-1c1e-4558-933c-cf5425d96837",
+      "response": {
+        "data": {
+          "run_id": "6d40c1f3-56d4-49c6-a861-51d241c741f3",
+          "status": "completed",
+          "config": {
+            "schema_version": "1.0",
+            "algorithm": "bubble_sort",
+            "mode": "experiment",
+            "input": {
+              "size": 3,
+              "distribution": "random",
+              "seed": 42,
+              "values": [
+                3,
+                1,
+                2
+              ]
+            },
+            "parameters": {},
+            "visualization": {
+              "enabled": true
+            },
+            "metrics": [
+              "comparisons",
+              "swaps",
+              "elapsed_ms"
+            ]
+          },
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": [
+            1,
+            2,
+            3
+          ],
+          "metrics": {
+            "comparisons": 3.0,
+            "swaps": 2.0,
+            "writes": 0.0,
+            "max_recursion_depth": 0.0,
+            "elapsed_ms": 0.01750001683831215
+          },
+          "validation": {
+            "valid": true,
+            "reason": null
+          },
+          "trace": {
+            "event_count": 7,
+            "first": [
+              {
+                "step": 1,
+                "type": "initial",
+                "indices": [],
+                "array": [
+                  3,
+                  1,
+                  2
+                ],
+                "metadata": {}
+              },
+              {
+                "step": 2,
+                "type": "compare",
+                "indices": [
+                  0,
+                  1
+                ],
+                "array": [
+                  3,
+                  1,
+                  2
+                ],
+                "metadata": {}
+              }
+            ],
+            "last": [
+              {
+                "step": 6,
+                "type": "compare",
+                "indices": [
+                  0,
+                  1
+                ],
+                "array": [
+                  1,
+                  2,
+                  3
+                ],
+                "metadata": {}
+              },
+              {
+                "step": 7,
+                "type": "complete",
+                "indices": [],
+                "array": [
+                  1,
+                  2,
+                  3
+                ],
+                "metadata": {}
+              }
+            ]
+          },
+          "trace_truncated": false,
+          "created_at": "2026-12-01T04:44:48.818591Z"
+        },
+        "error": null,
+        "request_id": "21934014-1c1e-4558-933c-cf5425d96837"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/chat",
+      "request": {
+        "message": "冒泡排序为什么是稳定排序？",
+        "session_id": "1df515f2-5607-4bf7-82d6-6ebc49a68b26"
+      },
+      "request_headers": {},
+      "status_code": 200,
+      "x_request_id": "2fa2c403-333b-41a6-b0b7-2205b1284706",
+      "response": {
+        "data": {
+          "session_id": "1df515f2-5607-4bf7-82d6-6ebc49a68b26",
+          "answer": "根据检索到的 4 条可核查知识条目：\n[SORT-004] 冒泡排序稳定性：冒泡排序是稳定排序：相等元素之间不发生交换，相对顺序保持不变。稳定性前提是交换条件严格使用大于而非大于等于。\n[SORT-016] 四种排序的稳定性对照：常见实现中冒泡、插入、归并为稳定排序；快速排序通常不稳定，因为划分交换会改变相等元素的相对顺序。\n[SORT-001] 冒泡排序基本定义：冒泡排序重复遍历数组，比较相邻元素并在顺序错误时交换，使较大元素逐步移动到末尾。每轮至少确定一个最终位置。\n[SORT-002] 冒泡排序时间复杂度前提：冒泡排序最坏和平均比较次数为 n(n-1)/2，即 O(n²)。该结论针对基于相邻比较交换的实现，输入规模为 n，且假设没有提前终止优化。",
+          "sources": [
+            "SORT-004",
+            "SORT-016",
+            "SORT-001",
+            "SORT-002"
+          ],
+          "state": {
+            "session_id": "1df515f2-5607-4bf7-82d6-6ebc49a68b26",
+            "current_algorithm": "bubble_sort",
+            "last_config": {
+              "schema_version": "1.0",
+              "algorithm": "bubble_sort",
+              "mode": "experiment",
+              "input": {
+                "size": 3,
+                "distribution": "random",
+                "seed": 42,
+                "values": [
+                  3,
+                  1,
+                  2
+                ]
+              },
+              "parameters": {},
+              "visualization": {
+                "enabled": true
+              },
+              "metrics": [
+                "comparisons",
+                "swaps",
+                "elapsed_ms"
+              ]
+            },
+            "last_run_id": "6d40c1f3-56d4-49c6-a861-51d241c741f3",
+            "summary": "",
+            "modified_fields": []
+          }
+        },
+        "error": null,
+        "request_id": "2fa2c403-333b-41a6-b0b7-2205b1284706"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/experiments/6d40c1f3-56d4-49c6-a861-51d241c741f3/report",
+      "request": null,
+      "request_headers": {},
+      "status_code": 200,
+      "x_request_id": "1169ba4b-5a9b-41b1-88c3-aff9ef359ab6",
+      "response": {
+        "data": {
+          "run": {
+            "run_id": "6d40c1f3-56d4-49c6-a861-51d241c741f3",
+            "status": "completed",
+            "config": {
+              "schema_version": "1.0",
+              "algorithm": "bubble_sort",
+              "mode": "experiment",
+              "input": {
+                "size": 3,
+                "distribution": "random",
+                "seed": 42,
+                "values": [
+                  3,
+                  1,
+                  2
+                ]
+              },
+              "parameters": {},
+              "visualization": {
+                "enabled": true
+              },
+              "metrics": [
+                "comparisons",
+                "swaps",
+                "elapsed_ms"
+              ]
+            },
+            "input": [
+              3,
+              1,
+              2
+            ],
+            "output": [
+              1,
+              2,
+              3
+            ],
+            "metrics": {
+              "comparisons": 3.0,
+              "swaps": 2.0,
+              "writes": 0.0,
+              "max_recursion_depth": 0.0,
+              "elapsed_ms": 0.01750001683831215
+            },
+            "validation": {
+              "valid": true,
+              "reason": null
+            },
+            "trace": {
+              "event_count": 7,
+              "first": [
+                {
+                  "step": 1,
+                  "type": "initial",
+                  "indices": [],
+                  "array": [
+                    3,
+                    1,
+                    2
+                  ],
+                  "metadata": {}
+                },
+                {
+                  "step": 2,
+                  "type": "compare",
+                  "indices": [
+                    0,
+                    1
+                  ],
+                  "array": [
+                    3,
+                    1,
+                    2
+                  ],
+                  "metadata": {}
+                }
+              ],
+              "last": [
+                {
+                  "step": 6,
+                  "type": "compare",
+                  "indices": [
+                    0,
+                    1
+                  ],
+                  "array": [
+                    1,
+                    2,
+                    3
+                  ],
+                  "metadata": {}
+                },
+                {
+                  "step": 7,
+                  "type": "complete",
+                  "indices": [],
+                  "array": [
+                    1,
+                    2,
+                    3
+                  ],
+                  "metadata": {}
+                }
+              ]
+            },
+            "trace_truncated": false,
+            "created_at": "2026-12-01T04:44:48.818591Z"
+          },
+          "explanation": "run_id=6d40c1f3-56d4-49c6-a861-51d241c741f3 使用 bubble_sort 处理 3 项输入。\n执行器输出：[1、2、3] 共 3 项。\n执行器上报指标：comparisons=3.0、swaps=2.0、writes=0.0、max_recursion_depth=0.0、elapsed_ms=0.01750001683831215。\n结果校验：valid=True。\n不确定性：指标只引用执行器上报字段，未由模型推断比较次数或耗时。；elapsed_ms 仅计本机 perf_counter 的核心排序循环，环境变化时不作横向基准。\n计时环境：python=3.13.14、platform=Windows、machine=AMD64、perf_counter_monotonic=True、perf_counter_resolution=1e-07s。",
+          "limitations": [
+            "指标只引用执行器上报字段，未由模型推断比较次数或耗时。",
+            "elapsed_ms 仅计本机 perf_counter 的核心排序循环，环境变化时不作横向基准。"
+          ]
+        },
+        "error": null,
+        "request_id": "1169ba4b-5a9b-41b1-88c3-aff9ef359ab6"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/experiments/6d40c1f3-56d4-49c6-a861-51d241c741f3",
+      "request": null,
+      "request_headers": {},
+      "status_code": 200,
+      "x_request_id": "5e855049-3d58-4503-93a6-11df368aec41",
+      "response": {
+        "data": {
+          "run_id": "6d40c1f3-56d4-49c6-a861-51d241c741f3",
+          "status": "completed",
+          "config": {
+            "schema_version": "1.0",
+            "algorithm": "bubble_sort",
+            "mode": "experiment",
+            "input": {
+              "size": 3,
+              "distribution": "random",
+              "seed": 42,
+              "values": [
+                3,
+                1,
+                2
+              ]
+            },
+            "parameters": {},
+            "visualization": {
+              "enabled": true
+            },
+            "metrics": [
+              "comparisons",
+              "swaps",
+              "elapsed_ms"
+            ]
+          },
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": [
+            1,
+            2,
+            3
+          ],
+          "metrics": {
+            "comparisons": 3.0,
+            "swaps": 2.0,
+            "writes": 0.0,
+            "max_recursion_depth": 0.0,
+            "elapsed_ms": 0.01750001683831215
+          },
+          "validation": {
+            "valid": true,
+            "reason": null
+          },
+          "trace": {
+            "event_count": 7,
+            "first": [
+              {
+                "step": 1,
+                "type": "initial",
+                "indices": [],
+                "array": [
+                  3,
+                  1,
+                  2
+                ],
+                "metadata": {}
+              },
+              {
+                "step": 2,
+                "type": "compare",
+                "indices": [
+                  0,
+                  1
+                ],
+                "array": [
+                  3,
+                  1,
+                  2
+                ],
+                "metadata": {}
+              }
+            ],
+            "last": [
+              {
+                "step": 6,
+                "type": "compare",
+                "indices": [
+                  0,
+                  1
+                ],
+                "array": [
+                  1,
+                  2,
+                  3
+                ],
+                "metadata": {}
+              },
+              {
+                "step": 7,
+                "type": "complete",
+                "indices": [],
+                "array": [
+                  1,
+                  2,
+                  3
+                ],
+                "metadata": {}
+              }
+            ]
+          },
+          "trace_truncated": false,
+          "created_at": "2026-12-01T04:44:48.818591Z"
+        },
+        "error": null,
+        "request_id": "5e855049-3d58-4503-93a6-11df368aec41"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/conversations/1df515f2-5607-4bf7-82d6-6ebc49a68b26",
+      "request": null,
+      "request_headers": {},
+      "status_code": 200,
+      "x_request_id": "828be0b9-f7e8-4ad9-a1dc-c562c84650f4",
+      "response": {
+        "data": {
+          "session_id": "1df515f2-5607-4bf7-82d6-6ebc49a68b26",
+          "current_algorithm": "bubble_sort",
+          "last_config": {
+            "schema_version": "1.0",
+            "algorithm": "bubble_sort",
+            "mode": "experiment",
+            "input": {
+              "size": 3,
+              "distribution": "random",
+              "seed": 42,
+              "values": [
+                3,
+                1,
+                2
+              ]
+            },
+            "parameters": {},
+            "visualization": {
+              "enabled": true
+            },
+            "metrics": [
+              "comparisons",
+              "swaps",
+              "elapsed_ms"
+            ]
+          },
+          "last_run_id": "6d40c1f3-56d4-49c6-a861-51d241c741f3",
+          "summary": "",
+          "modified_fields": []
+        },
+        "error": null,
+        "request_id": "828be0b9-f7e8-4ad9-a1dc-c562c84650f4"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "health 200",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "parse 200",
+      "passed": true,
+      "detail": "200"
+    },
+    {
+      "name": "parse source=qwen",
+      "passed": true,
+      "detail": "qwen"
+    },
+    {
+      "name": "parse values=[3,1,2]",
+      "passed": true,
+      "detail": "[3, 1, 2]"
+    },
+    {
+      "name": "tool suggestions present",
+      "passed": true,
+      "detail": "[{\"tool\": \"get_algorithm_capability\", \"arguments\": {\"algorithm\": \"bubble_sort\"}, \"reason\": \"确认冒泡排序支持当前配置\"}, {\"tool\": \"generate_dataset\", \"arguments\": {\"size\": 3, \"distribution\": \"random\", \"seed\": 42}, \"reason\": \"生成测试数据集以验证排序结果\"}]"
+    },
+    {
+      "name": "tool suggestions controlled",
+      "passed": true,
+      "detail": "[{\"tool\": \"get_algorithm_capability\", \"arguments\": {\"algorithm\": \"bubble_sort\"}, \"reason\": \"确认冒泡排序支持当前配置\"}, {\"tool\": \"generate_dataset\", \"arguments\": {\"size\": 3, \"distribution\": \"random\", \"seed\": 42}, \"reason\": \"生成测试数据集以验证排序结果\"}]"
+    },
+    {
+      "name": "parse session_id",
+      "passed": true,
+      "detail": "1df515f2-5607-4bf7-82d6-6ebc49a68b26"
+    },
+    {
+      "name": "run 200",
+      "passed": true,
+      "detail": "200"
+    },
+    {
+      "name": "run output=[1,2,3]",
+      "passed": true,
+      "detail": "[1, 2, 3]"
+    },
+    {
+      "name": "run validation.valid",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "run_id present",
+      "passed": true,
+      "detail": "6d40c1f3-56d4-49c6-a861-51d241c741f3"
+    },
+    {
+      "name": "chat 200",
+      "passed": true,
+      "detail": "200"
+    },
+    {
+      "name": "chat sources non-empty",
+      "passed": true,
+      "detail": "['SORT-004', 'SORT-016', 'SORT-001', 'SORT-002']"
+    },
+    {
+      "name": "chat citations verifiable",
+      "passed": true,
+      "detail": "根据检索到的 4 条可核查知识条目：\n[SORT-004] 冒泡排序稳定性：冒泡排序是稳定排序：相等元素之间不发生交换，相对顺序保持不变。稳定性前提是交换条件严格使用大于而非大于等于。\n[SORT-016] 四种排序的稳定性对照：常见实现中冒泡、插入、归并为稳定排序；快速排序通常不稳定，因为划分交换会改变相等元素的相对顺序。\n[SORT-001] 冒泡排序基本定义：冒泡排序重复遍历数组，比较相邻元素并在顺序错误时交换，使较大元素逐步移动到末尾。每轮至少确定一个最终位置。\n[SORT-002] 冒泡排序时间复杂度前提：冒泡排序最坏和平均比较次数为 n(n-1)/2，即 O(n²)。该结论针对基于"
+    },
+    {
+      "name": "report 200",
+      "passed": true,
+      "detail": "200"
+    },
+    {
+      "name": "report cites run_id",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "report cites executor metrics",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "report limitations present",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "run traceable",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "session last_run_id",
+      "passed": true,
+      "detail": "6d40c1f3-56d4-49c6-a861-51d241c741f3"
+    }
+  ],
+  "summary": {
+    "total": 20,
+    "passed": 20,
+    "failed": 0
+  }
+}
