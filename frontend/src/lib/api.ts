@@ -4,6 +4,7 @@ import type {
   ConversationState,
   ExperimentConfig,
   ExperimentResult,
+  ParseResult,
 } from "../types/contracts";
 
 export class ApiError extends Error {
@@ -73,6 +74,7 @@ const post = <T>(
 ) => request<T>(path, { method: "POST", body: JSON.stringify(body), headers });
 export const api = {
   health: () => request<{ status: string }>("/health"),
+  parse: (text: string) => post<ParseResult>("/experiments/parse", { text }),
   start: (config: ExperimentConfig) =>
     post<ConversationState>("/conversations", { config }),
   revise: (sessionId: string, changes: Record<string, unknown>) =>

@@ -4,6 +4,7 @@ import type {
   ConversationState,
   ExperimentConfig,
   ExperimentResult,
+  ParseResult,
 } from "./types/contracts";
 import { api, ApiError, describeError } from "./lib/api";
 import {
@@ -16,6 +17,10 @@ import {
 import SortPlayer from "./components/SortPlayer.vue";
 
 const draft = reactive(initialDraft());
+const naturalText = ref("");
+const pendingParse = ref<ParseResult | null>(null);
+const parsedConfig = ref<ExperimentConfig | null>(null);
+const parsedDraft = ref("");
 const health = ref("检查中"),
   error = ref(""),
   chatError = ref(""),
@@ -43,6 +48,8 @@ const selected = computed(
 );
 const currentConfig = computed(() => {
   try {
+    if (parsedConfig.value && parsedDraft.value === JSON.stringify(draft))
+      return parsedConfig.value;
     return buildConfig(draft);
   } catch {
     return null;
@@ -87,6 +94,46 @@ function handleError(cause: unknown) {
   }
   return describeError(cause);
 }
+async function parseText() {
+  if (busy.value || !naturalText.value.trim()) return;
+  configError.value = "";
+  pendingParse.value = null;
+  operation.value = "parse";
+  try {
+    pendingParse.value = await api.parse(naturalText.value.trim());
+  } catch (cause) {
+    configError.value = describeError(cause);
+  } finally {
+    operation.value = "";
+  }
+}
+
+async function confirmParsed() {
+  const parsed = pendingParse.value;
+  if (busy.value || !parsed?.session_id) return;
+  const config = parsed.config;
+  Object.assign(draft, {
+    algorithm: config.algorithm,
+    inputMode: config.input?.values == null ? "generated" : "manual",
+    values: config.input?.values?.join(", ") ?? "",
+    size: config.input?.size ?? 20,
+    distribution: config.input?.distribution ?? "random",
+    seed: config.input?.seed ?? 42,
+    pivotStrategy: config.parameters?.pivot_strategy ?? "first",
+    pivotSeed: config.parameters?.seed ?? 7,
+    visualization: config.visualization?.enabled ?? true,
+  });
+  parsedConfig.value = config;
+  parsedDraft.value = JSON.stringify(draft);
+  session.value = {
+    session_id: parsed.session_id,
+    current_algorithm: config.algorithm,
+    last_config: config,
+  };
+  confirmed.value = config;
+  pendingParse.value = null;
+}
+
 async function confirmConfig() {
   if (busy.value) return;
   configError.value = "";
@@ -94,7 +141,7 @@ async function confirmConfig() {
   operation.value = "confirm";
   player.value?.pause();
   try {
-    const config = buildConfig(draft);
+    const config = currentConfig.value ?? buildConfig(draft);
     // The revision API cannot remove quick-sort parameter keys. Start a fresh
     // session when switching away instead of submitting invalid leftovers.
     const removed = Object.keys(
@@ -114,7 +161,7 @@ async function confirmConfig() {
   }
 }
 async function run() {
-  if (busy.value || dirty.value || !confirmed.value || !session.value) return;
+  if (busy.value || pendingParse.value || dirty.value || !confirmed.value || !session.value) return;
   operation.value = "run";
   error.value = "";
   lookupStatus.value = "";
@@ -522,6 +569,21 @@ function metric(value: number, key: string) {
         <p v-if="configError" class="notice error" role="alert">
           {{ configError }}
         </p>
+        <div class="field">
+          <label for="natural-text">用自然语言配置实验</label>
+          <textarea id="natural-text" v-model="naturalText" maxlength="2000" />
+          <button :disabled="busy || !naturalText.trim()" @click="parseText">
+            {{ operation === "parse" ? "解析中…" : "解析配置" }}
+          </button>
+          <div v-if="pendingParse">
+            <p>配置来源 {{ pendingParse.source }}</p>
+            <pre>{{ JSON.stringify(pendingParse.config, null, 2) }}</pre>
+            <button :disabled="busy || !pendingParse.session_id" @click="confirmParsed">
+              确认解析配置
+            </button>
+            <button :disabled="busy" @click="pendingParse = null">取消</button>
+          </div>
+        </div>
         <div class="confirmation-note">
           <span>{{ dirty ? "①" : "✓" }}</span>
           <p>
@@ -541,7 +603,7 @@ function metric(value: number, key: string) {
         </button>
         <button
           class="primary full run-button"
-          :disabled="busy || dirty || !session"
+          :disabled="busy || !!pendingParse || dirty || !session"
           @click="run"
         >
           {{ operation === "run" ? "运行中…" : "▶ 运行实验" }}
