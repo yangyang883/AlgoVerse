@@ -161,7 +161,7 @@ async function confirmConfig() {
   }
 }
 async function run() {
-  if (busy.value || dirty.value || !confirmed.value || !session.value) return;
+  if (busy.value || pendingParse.value || dirty.value || !confirmed.value || !session.value) return;
   operation.value = "run";
   error.value = "";
   lookupStatus.value = "";
@@ -581,6 +581,7 @@ function metric(value: number, key: string) {
             <button :disabled="busy || !pendingParse.session_id" @click="confirmParsed">
               确认解析配置
             </button>
+            <button :disabled="busy" @click="pendingParse = null">取消</button>
           </div>
         </div>
         <div class="confirmation-note">
@@ -602,7 +603,7 @@ function metric(value: number, key: string) {
         </button>
         <button
           class="primary full run-button"
-          :disabled="busy || dirty || !session"
+          :disabled="busy || !!pendingParse || dirty || !session"
           @click="run"
         >
           {{ operation === "run" ? "运行中…" : "▶ 运行实验" }}
