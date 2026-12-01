@@ -93,8 +93,8 @@ npm --prefix frontend run build
 
 ## PR #14 最新增量复验
 
-远端 PR #14 head 为 `860c4c0`。本次选择性吸收工具建议过滤器及兼容 Provider 适配器，保留后端统一请求 ID、Pydantic 契约、严格建议校验、白名单执行入口与原有审计。上游历史 transcript、原始建议字段及路由覆盖未纳入。工作台新增读取 SQLite 报告的操作。
- 
+本轮交付见 [Draft PR #23](https://github.com/yangyang883/AlgoVerse/pull/23)。远端 PR #14 head 为 `860c4c0`。本次选择性吸收工具建议过滤器及兼容 Provider 适配器，保留后端统一请求 ID、Pydantic 契约、严格建议校验、白名单执行入口与原有审计。上游历史 transcript、原始建议字段及路由覆盖未纳入。工作台新增读取 SQLite 报告的操作。
+
 - 代码提交 `582ab37`、`761ce41`。pytest 248 项通过，Ruff、OpenAPI 契约、前端 20 项测试、typecheck 和 build 均通过。
 - Edge 复验为 **MOCK PASS**。见 [请求响应、运行 ID 和审计事件](../evaluation/d7-pr14-mock.json) 及 [截图](../screenshots/d7-pr14-mock.png)。解析使用替身，排序、轨迹、SQLite 回查和报告均实际执行。
 - **真实 Qwen BLOCKED**。当前进程未配置 QWEN_API_KEY，未发起任何外部模型请求。组长负责安排安全凭据及授权，组员 3 负责同版本重跑。解析提示词源码版本为 parse-v1.1.0，真实模型版本尚未观测。
