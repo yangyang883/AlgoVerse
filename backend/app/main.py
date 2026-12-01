@@ -38,7 +38,7 @@ from app.schemas.models import (
     ToolExecuteResult,
 )
 from app.services.ai_parse import PlannerFailure, parse_with_qwen
-from app.services.audit import record_event
+from app.services.audit import planner_error_category, record_event
 from app.services.chat import retrieve_knowledge
 from app.services.comparison import ComparisonConflict, ComparisonMissing, compare_persisted
 from app.services.conversation import (
@@ -150,8 +150,9 @@ async def run_config_conflict(request: Request, exc: RunConfigConflict):
 
 @app.exception_handler(PlannerFailure)
 async def planner_failure(request: Request, exc: PlannerFailure):
-    logger.warning("request %s provider failed: %s", request_id(request), exc.provider_code)
-    record_event(request_id(request), "planner", "failed", error_code=exc.code)
+    category = planner_error_category(exc.provider_code)
+    logger.warning("request %s provider failed: %s", request_id(request), category)
+    record_event(request_id(request), "planner", "failed", error_code=exc.code, planner_code=category)
     return error_response(request, exc.status, exc.code, exc.message)
 
 
@@ -332,8 +333,10 @@ def parse(request: Request, body: ParseRequest):
     except ConnectionError as exc:
         raise HTTPException(status_code=503, detail="Model service unavailable") from exc
     except ValidationError as exc:
-        return error_response(request, 422, "VALIDATION_ERROR", "Model returned invalid configuration",
-                              {"errors": jsonable_encoder(exc.errors())})
+        record_event(request_id(request), "parse_result_validation", "failed",
+                     error_code="VALIDATION_ERROR", planner_code=ai_errors.SCHEMA_INVALID)
+        details = {"errors": jsonable_encoder(exc.errors(include_input=False, include_context=False))}
+        return error_response(request, 422, "VALIDATION_ERROR", "Model returned invalid configuration", details)
     if parsed.suggested_changes is not None and body.session_id:
         return APIResponse(data=parsed.model_copy(update={"session_id": body.session_id}),
                            request_id=request_id(request))

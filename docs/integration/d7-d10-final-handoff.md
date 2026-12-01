@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | 后端完整回归 | PASS | pytest 246 passed，2 条依赖弃用警告；Ruff 和 OpenAPI 契约通过 |
 | 前端 | PASS | Vitest 20 passed，typecheck 和 build 通过 |
-| 真实 Qwen | BLOCKED | 当前进程未配置 QWEN_API_KEY，本轮未调用外部 Qwen |
+| D7 REAL QWEN | PASS | 修复版 9b5c56f 经 qwen-flash 和 Edge 真实验收；输入 [3,1,2]，输出 [1,2,3]，7 条 TraceEvent，SQLite 回查与报告一致。 |
 | D7 Edge 浏览器闭环 | MOCK PASS | 解析替身；真实执行、13 条 SVG 轨迹事件、播放/暂停/继续/单步/重置、SQLite 回查；503 错误和请求 ID 可见 |
 | 四排序 | PASS | 真实 HTTP 上的冒泡、插入、快排、归并均得到 [1,3,5,8,9] |
 | D6 RAG 来源 | PASS | 真实 BGE/FAISS，HTTP 200；SORT-009、SORT-010、SORT-011、SORT-013 同时出现在正文和 sources，可在 knowledge/documents/sorting-knowledge.json 核查 |
@@ -90,3 +90,42 @@ npm --prefix frontend run build
 ## 截图与剩余阻断
 
 组员 4 可参考 [主线桌面截图](../screenshots/d7-desktop.png) 和 [主线移动端截图](../screenshots/d7-mobile.png)。这两张图为历史界面截图。本轮未采集新的浏览器截图，当前候选的 Mock 浏览器以原始 HTTP、回放操作及 SQLite 回查 JSON 为证据。真实 Qwen 浏览器截图和真实模型请求响应需在安全配置凭据并取得本次外部调用授权后采集。
+
+## PR #14 最新增量复验
+
+本轮交付见 [Draft PR #23](https://github.com/yangyang883/AlgoVerse/pull/23)。远端 PR #14 head 为 `860c4c0`。本次选择性吸收工具建议过滤器及兼容 Provider 适配器，保留后端统一请求 ID、Pydantic 契约、严格建议校验、白名单执行入口与原有审计。上游历史 transcript、原始建议字段及路由覆盖未纳入。工作台新增读取 SQLite 报告的操作。
+
+- 代码提交 `582ab37`、`761ce41`。pytest 248 项通过，Ruff、OpenAPI 契约、前端 20 项测试、typecheck 和 build 均通过。
+- Edge 复验为 **MOCK PASS**。见 [请求响应、运行 ID 和审计事件](../evaluation/d7-pr14-mock.json) 及 [截图](../screenshots/d7-pr14-mock.png)。解析使用替身，排序、轨迹、SQLite 回查和报告均实际执行。
+- **真实 Qwen BLOCKED**。当前进程未配置 QWEN_API_KEY，未发起任何外部模型请求。组长负责安排安全凭据及授权，组员 3 负责同版本重跑。解析提示词源码版本为 parse-v1.1.0，真实模型版本尚未观测。
+- 故意绕过 Planner 的未知工具及多余参数均在服务层被拒绝，返回 422、保留 request_id、无 SQLite 运行记录。预算、超时及失败持久化由既有编排回归覆盖。
+- /chat 沿用已验收的 BGE/FAISS 检索摘要及真实来源引用。该端点没有 Qwen 生成步骤，本轮没有重新执行 BGE HTTP 联调。原有真实 BGE 来源证据见 d7-http-browser-acceptance.json。
+- 组员 5 可使用本轮 Mock 证据验证工程链路。冻结评测未改，真实模型评分仍待实测。
+
+## PR #23 真实 Qwen 最终验收复查
+
+2026-12-01（北京时间）。本地与 [PR #23](https://github.com/yangyang883/AlgoVerse/pull/23) head 均为 `52649aed80342a38f6f27e21f1bce785c3000b62`。
+
+| 检查 | 结果 |
+| --- | --- |
+| D7 REAL QWEN | BLOCKED。按应用实际加载方式检查，QWEN_BASE_URL 未配置，QWEN_MODEL 未配置，API Key 不存在。 |
+| Edge 浏览器 | 既有同代码版本证据保持 MOCK PASS，见 [Mock 证据](../evaluation/d7-pr14-mock.json) 与 [截图](../screenshots/d7-pr14-mock.png)。本轮没有新增真实模型请求、运行 ID 或截图。 |
+| 本地回归 | pytest 248 项通过（2 条依赖弃用警告），前端 20 项通过。Ruff、OpenAPI、TypeScript 和构建通过。 |
+| GitHub CI | 当前 head 共四项检查成功，最新 [Backend CI](https://github.com/yangyang883/AlgoVerse/actions/runs/46587848170) 和 [Frontend CI](https://github.com/yangyang883/AlgoVerse/actions/runs/46587848171) 均已完成。 |
+
+组长已明确授权本次外部调用。授权后在同一 SHA 复查时，应用未找到可加载的 .env，进程和 Windows 用户、系统范围均缺少 QWEN_BASE_URL、QWEN_MODEL 和 API Key。真实 Edge 验收保持 BLOCKED，等待启动后端的环境获得安全配置。未创建真实请求、运行记录或截图。授权后重跑与解析、工具建议、报告和审计相关的后端测试 16 项通过，前端 20 项和 TypeScript 检查通过。
+
+## 安全输入凭据后的真实 Edge 复验
+
+在 52649ae 使用真实后端和百炼官方兼容接口，无 Mock Provider。两次浏览器请求均在 Planner 阶段以 HTTP 422 VALIDATION_ERROR 结束，request_id 分别为 c413bd64-a004-4a92-b4e3-3ddc922e9b69 和 677c5ae0-de6f-4477-a3ce-9adefcf12c2a。未取得 source=qwen 的成功响应，未进入配置确认或执行。部署模型标识未从运行进程采集，422 封套与审计未提供更细的校验分类。见 [脱敏失败证据](../evaluation/d7-pr23-real-qwen-failure.json)。
+
+第三次同输入重试仍在 Planner 阶段返回 HTTP 422 VALIDATION_ERROR。request_id 为 90d0711b-a8a5-4bed-8a1a-835ade1fe3bf，验收状态保持 FAIL。
+
+## PR #23 P0 诊断与修复验收
+
+- 旧版 52649ae 的三次 422 保留为历史 FAIL，详见 [历史脱敏证据](../evaluation/d7-pr23-real-qwen-failure.json)。历史请求缺少内部错误分类。
+- 诊断版 ccfb2dd 在真实 Edge 的单次请求 285681d3-744b-4695-b8be-03c33cd569df 复现 422。审计确认 planner 阶段为 E-TOOL-ARGS-INVALID。该类别覆盖多个参数检查，当前记录未能区分具体字段。见 [诊断证据](../evaluation/d7-pr23-qwen-diagnostic.json)。
+- 修复版 9b5c56f 将提示词升级至 parse-v1.1.1，明确可省略建议，并给出唯一受支持的排序建议参数形状。执行层白名单和 Pydantic 校验继续生效，公共 422 封套兼容原契约。
+- 真实验收使用百炼官方 HTTPS 兼容接口及模型标识 qwen-flash。Edge 解析 source=qwen、algorithm=bubble_sort，配置确认后排序正确，validation.valid=true。播放、暂停、继续、单步、重置、SQLite GET 和运行解释均通过。
+- 成功解析 request_id 为 eef40d90-d2de-40e7-9523-89ec3a3ede6f，run_id 为 8dcd62b4-2cee-44c5-9179-f310ab478c41。见 [脱敏闭环记录](../evaluation/d7-pr23-qwen-fixed.json) 与 [Edge 截图](../screenshots/d7-pr23-real-qwen.png)。
+- 本地 pytest 253 项通过，Ruff、OpenAPI 契约检查通过。该改动不涉及前端代码。

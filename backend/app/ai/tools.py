@@ -113,6 +113,17 @@ def validate_suggestions(items: list[Any]) -> list[ToolSuggestion]:
     return validated
 
 
+def filter_suggestions(items: list[Any]) -> list[ToolSuggestion]:
+    """逐条过滤模型建议；未授权建议直接丢弃，绝不进入执行链。"""
+    kept: list[ToolSuggestion] = []
+    for item in items:
+        try:
+            kept.extend(validate_suggestions([item]))
+        except errors.AIError:
+            continue
+    return kept
+
+
 def _detected_algorithm(text: str) -> str | None:
     lowered = text.lower()
     if "冒泡" in lowered or "bubble" in lowered:

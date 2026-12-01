@@ -88,6 +88,8 @@ export const api = {
     }),
   load: (runId: string) =>
     request<ExperimentResult>(`/experiments/${encodeURIComponent(runId)}`),
+  report: (runId: string) =>
+    request<{ explanation: string }>(`/experiments/${encodeURIComponent(runId)}/report`),
   chat: (message: string, sessionId: string) =>
     post<ChatResult>("/chat", { message, session_id: sessionId }),
 };

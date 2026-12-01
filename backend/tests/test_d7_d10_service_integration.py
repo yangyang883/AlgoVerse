@@ -1,6 +1,9 @@
+import json
+
 import pytest
 from fastapi.testclient import TestClient
 
+from app.ai import errors
 from app.ai.planner import ParseOutcome
 from app.main import app
 from app.schemas.models import ExperimentConfig
@@ -57,3 +60,64 @@ def test_local_revision_preview_leaves_session_config_unchanged():
             "changes": suggested["suggested_changes"],
         })
         assert revision.json()["data"]["last_config"]["input"]["size"] == 30
+
+
+@pytest.mark.parametrize("suggestion", [
+    {"tool": "unknown_tool", "arguments": {}},
+    {"tool": "run_registered_algorithm", "arguments": {"unexpected": True}},
+])
+def test_service_rejects_invalid_model_suggestions(tmp_path, monkeypatch, suggestion):
+    monkeypatch.setenv("ALGOVERSE_DB_PATH", str(tmp_path / "runs.db"))
+    monkeypatch.setattr(ai_parse.planner, "parse", lambda *_args, **_kwargs: ParseOutcome(
+        status="ok", source="mock", config=ExperimentConfig(), tool_suggestions=[suggestion],
+    ))
+    with TestClient(app) as client:
+        response = client.post("/api/v1/experiments/parse", json={"text": "sort"})
+    assert response.status_code == 422
+    assert response.headers["X-Request-ID"] == response.json()["request_id"]
+    assert not (tmp_path / "runs.db").exists()
+
+@pytest.mark.parametrize(("model_output", "category"), [
+    ("not JSON MODEL_BODY_MARKER", errors.INVALID_JSON),
+    ('{"status":"ok","config":{"algorithm":"bubble_sort","input":{"size":-1}}}', errors.SCHEMA_INVALID),
+    ('{"status":"ok","tool_suggestions":[{"tool":"MODEL_BODY_MARKER"}]}', errors.UNKNOWN_TOOL),
+])
+def test_parse_failure_persists_only_safe_category(tmp_path, monkeypatch, model_output, category):
+    path = tmp_path / "audit.jsonl"
+    monkeypatch.setenv("ALGOVERSE_AUDIT_PATH", str(path))
+    parse = ai_parse.planner.parse
+    monkeypatch.setattr(ai_parse.planner, "parse", lambda text, **kwargs: parse(
+        text, **kwargs, tool_fn=lambda *_: model_output,
+    ))
+    with TestClient(app) as client:
+        response = client.post("/api/v1/experiments/parse", json={"text": "PRIVATE_PROMPT_MARKER"},
+                               headers={"Authorization": "Bearer PRIVATE_KEY_MARKER"})
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+    rid = response.headers["X-Request-ID"]
+    assert response.json()["request_id"] == rid
+    audit = path.read_text(encoding="utf8")
+    for marker in ("PRIVATE_PROMPT_MARKER", "PRIVATE_KEY_MARKER", "MODEL_BODY_MARKER"):
+        assert marker not in audit
+        assert marker not in response.text
+    assert category not in response.text
+    failed = [event for line in audit.splitlines() if (event := json.loads(line))["stage"] == "planner"]
+    assert len(failed) == 1
+    assert failed[0]["request_id"] == rid
+    assert failed[0]["planner_code"] == category
+
+def test_parse_result_validation_does_not_echo_candidate(tmp_path, monkeypatch):
+    path = tmp_path / "audit.jsonl"
+    monkeypatch.setenv("ALGOVERSE_AUDIT_PATH", str(path))
+    monkeypatch.setattr(app.state, "parse_provider", lambda _: {"source": "PRIVATE_MODEL_MARKER"}, raising=False)
+    with TestClient(app) as client:
+        response = client.post("/api/v1/experiments/parse", json={"text": "sort"})
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+    audit = path.read_text(encoding="utf8")
+    assert "PRIVATE_MODEL_MARKER" not in audit + response.text
+    assert errors.SCHEMA_INVALID not in response.text
+    events = [json.loads(line) for line in audit.splitlines()]
+    failed = next(event for event in events if event["stage"] == "parse_result_validation")
+    assert failed["request_id"] == response.headers["X-Request-ID"]
+    assert failed["planner_code"] == errors.SCHEMA_INVALID
