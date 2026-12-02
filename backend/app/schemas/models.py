@@ -126,6 +126,13 @@ class ParseRequest(StrictModel):
     text: str = Field(min_length=1, max_length=2000)
     session_id: Optional[str] = None
     confirmed_changes: Optional[dict[str, Any]] = None
+    preview_only: bool = False
+
+    @model_validator(mode="after")
+    def preview_is_not_confirmation(self):
+        if self.preview_only and self.confirmed_changes is not None:
+            raise ValueError("Preview cannot contain confirmed_changes")
+        return self
 
 
 class ParseResult(StrictModel):

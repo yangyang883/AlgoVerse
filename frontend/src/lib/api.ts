@@ -4,6 +4,7 @@ import type {
   ConversationState,
   ExperimentConfig,
   ExperimentResult,
+  ParseResult,
 } from "../types/contracts";
 
 export class ApiError extends Error {
@@ -72,7 +73,17 @@ const post = <T>(
   headers?: Record<string, string>,
 ) => request<T>(path, { method: "POST", body: JSON.stringify(body), headers });
 export const api = {
+  parse: (text: string, sessionId?: string) =>
+    post<ParseResult>("/experiments/parse", {
+      text,
+      session_id: sessionId ?? null,
+      preview_only: true,
+    }),
   health: () => request<{ status: string }>("/health"),
+  conversation: (sessionId: string) =>
+    request<ConversationState>(
+      `/conversations/${encodeURIComponent(sessionId)}`,
+    ),
   start: (config: ExperimentConfig) =>
     post<ConversationState>("/conversations", { config }),
   revise: (sessionId: string, changes: Record<string, unknown>) =>
@@ -98,6 +109,8 @@ export function describeError(error: unknown): string {
     CONTEXT_CONFLICT: "会话已失效，请重新确认配置。",
     CONFIG_CONFLICT: "配置与后端会话不一致，请重新确认。",
     VALIDATION_ERROR: "参数未通过后端校验，请检查输入。",
+    MODEL_UNAVAILABLE: "模型服务暂不可用，请检查后端 Qwen 配置或稍后重试。",
+    MODEL_TIMEOUT: "模型响应超时，可以保留需求后重试。",
   };
   return [
     advice[error.code],

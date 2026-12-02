@@ -22,9 +22,11 @@ jobs:
         run: python -m pip install fastapi==0.120.1 starlette==0.48.0 pydantic==2.12.3 'uvicorn>=0.23,<1' 'sqlalchemy>=2,<3' 'httpx>=0.24,<1' 'numpy>=1.24,<3'
       - run: npx playwright install --with-deps chromium
         working-directory: frontend
-      - name: Real backend browser integration (BGE chat requires separate model validation)
+      - name: Browser integration (Qwen and BGE success require separate model validation)
         run: npm run test:e2e
         working-directory: frontend
+        env:
+          E2E_EXPECT_NO_QWEN: '1'
       - uses: actions/upload-artifact@v4
         if: always()
         with:

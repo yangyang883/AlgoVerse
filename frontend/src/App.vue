@@ -9,11 +9,25 @@ import { api, ApiError, describeError } from "./lib/api";
 import {
   algorithms,
   buildConfig,
+  draftFromConfig,
   fingerprint,
   initialDraft,
-  revisions,
 } from "./lib/config";
+import { changesBetween } from "./lib/proposal";
 import SortPlayer from "./components/SortPlayer.vue";
+import NaturalLanguagePanel from "./components/NaturalLanguagePanel.vue";
+
+const inputTab = ref<"experiment" | "knowledge">("experiment");
+const parsePending = ref(false);
+const proposalApplied = ref(false);
+function applyProposal(config: ExperimentConfig) {
+  Object.assign(draft, draftFromConfig(config));
+  confirmed.value = null;
+  configError.value = "";
+  error.value = "";
+  proposalApplied.value = true;
+  player.value?.pause();
+}
 
 const draft = reactive(initialDraft());
 const health = ref("检查中"),
@@ -88,7 +102,7 @@ function handleError(cause: unknown) {
   return describeError(cause);
 }
 async function confirmConfig() {
-  if (busy.value) return;
+  if (busy.value || parsePending.value) return;
   configError.value = "";
   error.value = "";
   operation.value = "confirm";
@@ -100,9 +114,19 @@ async function confirmConfig() {
     const removed = Object.keys(
       session.value?.last_config?.parameters ?? {},
     ).some((key) => !(key in (config.parameters ?? {})));
+    const changes = session.value?.last_config
+      ? Object.fromEntries(
+          changesBetween(session.value.last_config, config).map((change) => [
+            change.path,
+            change.after,
+          ]),
+        )
+      : {};
     const next =
       session.value && !removed
-        ? await api.revise(session.value.session_id, revisions(config))
+        ? Object.keys(changes).length
+          ? await api.revise(session.value.session_id, changes)
+          : await api.conversation(session.value.session_id)
         : await api.start(config);
     if (!next.last_config) throw new Error("后端未返回确认配置，请重试。");
     session.value = next;
@@ -114,7 +138,14 @@ async function confirmConfig() {
   }
 }
 async function run() {
-  if (busy.value || dirty.value || !confirmed.value || !session.value) return;
+  if (
+    busy.value ||
+    parsePending.value ||
+    dirty.value ||
+    !confirmed.value ||
+    !session.value
+  )
+    return;
   operation.value = "run";
   error.value = "";
   lookupStatus.value = "";
@@ -205,7 +236,7 @@ function metric(value: number, key: string) {
         ></a
       >
       <div class="header-right">
-        <span class="preview-tag">D7 PREVIEW</span
+        <span class="preview-tag">SORTING LAB</span
         ><button class="health" @click="checkHealth" aria-label="检查后端连接">
           <i :class="{ online: health === '已连接' }" />后端{{ health }}
         </button>
@@ -229,12 +260,47 @@ function metric(value: number, key: string) {
             <span class="assistant-icon">✧</span>
             <div>
               <h2>AI 学习助手</h2>
-              <span class="muted small">算法知识，随时提问</span>
+              <span class="muted small">描述需求，确认后运行</span>
             </div>
           </div>
-          <span class="tag">基础检索</span>
+          <span class="tag">{{
+            inputTab === "experiment" ? "实验助手" : "基础检索"
+          }}</span>
         </div>
+        <div class="assistant-tabs" role="group" aria-label="助手模式">
+          <button
+            :aria-pressed="inputTab === 'experiment'"
+            :disabled="busy"
+            @click="inputTab = 'experiment'"
+          >
+            创建实验
+          </button>
+          <button
+            :aria-pressed="inputTab === 'knowledge'"
+            :disabled="busy || parsePending"
+            @click="inputTab = 'knowledge'"
+          >
+            知识问答
+          </button>
+        </div>
+        <NaturalLanguagePanel
+          v-show="inputTab === 'experiment'"
+          :disabled="busy"
+          :session-id="session?.session_id"
+          :context="session?.last_config"
+          @apply="applyProposal"
+          @busy="operation = $event ? 'parse' : ''"
+          @pending="
+            parsePending = $event;
+            player?.pause();
+          "
+          @expired="
+            session = null;
+            confirmed = null;
+          "
+        />
         <div
+          v-show="inputTab === 'knowledge'"
           class="chat-list"
           ref="chatList"
           aria-live="polite"
@@ -283,7 +349,7 @@ function metric(value: number, key: string) {
             正在检索知识库…
           </p>
         </div>
-        <div class="chat-compose">
+        <div v-show="inputTab === 'knowledge'" class="chat-compose">
           <p v-if="chatError" class="notice error" role="alert">
             {{ chatError }}
           </p>
@@ -316,7 +382,7 @@ function metric(value: number, key: string) {
             :key="algorithm.id"
             :class="{ active: draft.algorithm === algorithm.id }"
             :aria-pressed="draft.algorithm === algorithm.id"
-            :disabled="busy"
+            :disabled="busy || parsePending"
             @click="
               draft.algorithm = algorithm.id;
               player?.pause();
@@ -325,6 +391,24 @@ function metric(value: number, key: string) {
             {{ algorithm.label }}
           </button>
         </div>
+        <p
+          class="workflow-status notice"
+          role="status"
+          data-testid="workflow-status"
+        >
+          {{
+            parsePending
+              ? "① 请先在左侧检查建议，选择采用或取消预览。"
+              : dirty
+                ? proposalApplied
+                  ? "② 建议已填入右侧，可编辑参数；请确认配置后执行。"
+                  : "① 在左侧描述排序需求，或在右侧手动配置。"
+                : result &&
+                    fingerprint(result.config) === fingerprint(confirmed!)
+                  ? "④ 实验已完成，可播放轨迹或使用 run_id 回查。"
+                  : "③ 配置已确认，请点击运行实验。"
+          }}
+        </p>
         <div class="algorithm-description">
           <span class="algorithm-number">{{
             String(
@@ -432,7 +516,7 @@ function metric(value: number, key: string) {
             dirty ? "待确认" : "已确认"
           }}</span>
         </div>
-        <fieldset :disabled="busy">
+        <fieldset :disabled="busy || parsePending">
           <legend class="sr-only">编辑实验参数</legend>
           <div class="field">
             <label>当前算法</label>
@@ -534,14 +618,14 @@ function metric(value: number, key: string) {
         </div>
         <button
           class="secondary full"
-          :disabled="busy || !dirty"
+          :disabled="busy || parsePending || !dirty"
           @click="confirmConfig"
         >
           {{ operation === "confirm" ? "确认中…" : "确认配置" }}
         </button>
         <button
           class="primary full run-button"
-          :disabled="busy || dirty || !session"
+          :disabled="busy || parsePending || dirty || !session"
           @click="run"
         >
           {{ operation === "run" ? "运行中…" : "▶ 运行实验" }}

@@ -224,6 +224,8 @@ def chat(request: Request, body: ChatRequest):
 @app.post("/api/v1/experiments/parse", response_model=APIResponse[ParseResult],
           responses=ERROR_RESPONSES)
 def parse(request: Request, body: ParseRequest):
+    if body.preview_only and body.session_id:
+        conversations.get(body.session_id)
     provider = getattr(app.state, "parse_provider", None)
     try:
         candidate = provider(body) if provider is not None else parse_with_qwen(body, request_id(request))
@@ -235,6 +237,12 @@ def parse(request: Request, body: ParseRequest):
     except ValidationError as exc:
         return error_response(request, 422, "VALIDATION_ERROR", "Model returned invalid configuration",
                               {"errors": jsonable_encoder(exc.errors())})
+    if body.preview_only:
+        # Model suggestions must not mutate the current session before human review.
+        parsed = parsed.model_copy(update={
+            "session_id": body.session_id, "requires_confirmation": True,
+        })
+        return APIResponse(data=parsed, request_id=request_id(request))
     state = (conversations.accept_parse(body.session_id, parsed.config, body.confirmed_changes)
              if body.session_id else conversations.start(parsed.config))
     parsed = parsed.model_copy(update={"session_id": state.session_id, "config": state.last_config})

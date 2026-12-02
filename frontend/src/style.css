@@ -215,6 +215,24 @@ input[type="checkbox"] {
   border-radius: 15px;
   box-shadow: 0 3px 12px #27315703;
 }
+.assistant-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--line);
+}
+.assistant-tabs button {
+  flex: 1;
+  padding: 9px;
+  border-radius: 8px;
+}
+.assistant-tabs button[aria-pressed="true"] {
+  color: var(--accent);
+  background: #efebff;
+}
+.workflow-status {
+  margin: 12px 0;
+}
 .panel-heading {
   padding: 22px;
   display: flex;
@@ -877,7 +895,7 @@ summary {
   }
   .chat-panel {
     grid-column: 1/-1;
-    grid-row: 2;
+    grid-row: 1;
     min-height: 350px;
     max-height: 700px;
   }
@@ -949,13 +967,13 @@ summary {
     min-width: 0;
   }
   .config-panel {
-    order: 0;
-  }
-  .experiment-column {
     order: 1;
   }
-  .chat-panel {
+  .experiment-column {
     order: 2;
+  }
+  .chat-panel {
+    order: 0;
     min-height: 400px;
   }
   .config-panel fieldset {

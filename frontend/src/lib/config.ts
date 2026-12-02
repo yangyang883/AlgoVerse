@@ -41,6 +41,7 @@ export type Draft = {
   pivotStrategy: "first" | "random";
   pivotSeed: number;
   visualization: boolean;
+  sourceConfig?: ExperimentConfig;
 };
 export const initialDraft = (): Draft => ({
   algorithm: "bubble_sort",
@@ -81,18 +82,57 @@ export function buildConfig(draft: Draft): ExperimentConfig {
     throw new Error("随机种子必须是安全整数。");
   if (draft.visualization && size > 40)
     throw new Error("动画最多支持 40 个元素。请减小规模或关闭动画。");
+  let parameters: Record<string, unknown> = {};
+  if (draft.algorithm === "quick_sort") {
+    const original =
+      draft.sourceConfig?.algorithm === "quick_sort"
+        ? (draft.sourceConfig.parameters ?? {})
+        : null;
+    parameters = { ...original };
+    if (
+      !original ||
+      "pivot_strategy" in original ||
+      draft.pivotStrategy !== "first"
+    )
+      parameters.pivot_strategy = draft.pivotStrategy;
+    if (!original || "seed" in original || draft.pivotSeed !== 42)
+      parameters.seed = draft.pivotSeed;
+  }
   return {
     schema_version: "1.0",
     algorithm: draft.algorithm,
     mode: "experiment",
     input: { values, size, distribution: draft.distribution, seed: draft.seed },
-    parameters:
-      draft.algorithm === "quick_sort"
-        ? { pivot_strategy: draft.pivotStrategy, seed: draft.pivotSeed }
-        : {},
+    parameters,
     visualization: { enabled: draft.visualization },
-    metrics: ["comparisons", "swaps", "elapsed_ms"],
+    metrics: draft.sourceConfig?.metrics ?? [
+      "comparisons",
+      "swaps",
+      "elapsed_ms",
+    ],
   };
+}
+
+export function draftFromConfig(config: ExperimentConfig): Draft {
+  if (!algorithms.some((item) => item.id === config.algorithm))
+    throw new Error("该算法尚不支持执行，请使用知识问答了解原理。");
+  const input = config.input;
+  const draft: Draft = {
+    ...initialDraft(),
+    algorithm: config.algorithm!,
+    inputMode: input?.values == null ? "generated" : "manual",
+    values: input?.values?.join(", ") ?? "",
+    size: input?.size ?? 20,
+    seed: input?.seed ?? 42,
+    distribution: input?.distribution ?? "random",
+    pivotStrategy: (config.parameters?.pivot_strategy ??
+      "first") as Draft["pivotStrategy"],
+    pivotSeed: (config.parameters?.seed ?? 42) as number,
+    visualization: config.visualization?.enabled ?? true,
+    sourceConfig: JSON.parse(JSON.stringify(config)),
+  };
+  buildConfig(draft); // Reject unsafe integers and unsupported visualization sizes.
+  return draft;
 }
 export function revisions(config: ExperimentConfig): Record<string, unknown> {
   return {

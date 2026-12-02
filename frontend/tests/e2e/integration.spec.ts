@@ -168,6 +168,7 @@ test("network failure is visible and does not discard the question", async ({
   page,
 }) => {
   await page.route("**/api/v1/chat", (route) => route.abort("failed"));
+  await page.getByRole("button", { name: "知识问答", exact: true }).click();
   await page.getByLabel("输入算法问题").fill("快速排序最坏情况是什么？");
   await page.getByRole("button", { name: "发送 ↑" }).click();
   await expect(page.getByRole("alert")).toContainText("NETWORK_ERROR");
@@ -188,6 +189,7 @@ test("real BGE/FAISS chat and desktop/mobile screenshots", async ({
   await page.getByLabel("枢轴策略", { exact: true }).selectOption("random");
   const result = await run(page);
   await seek(page, Math.min(4, result.trace.length));
+  await page.getByRole("button", { name: "知识问答", exact: true }).click();
   await page.getByLabel("输入算法问题").fill("快速排序最坏情况是什么？");
   const chatResponse = page.waitForResponse((r) => r.url().endsWith("/chat"), {
     timeout: 130_000,
